@@ -1,0 +1,1964 @@
+{
+  "format": "sansqrit-chip",
+  "sqc_version": "1.0",
+  "created_with": "sansqrit-chip 0.1.0",
+  "design": {
+    "schema_version": "1.0.0",
+    "project_id": "heavy-hex-23",
+    "name": "Heavy hexagon, 23 qubits",
+    "technology": "superconducting_transmon",
+    "process": {
+      "id": "sansqrit-demo-al",
+      "revision": "1"
+    },
+    "operating": {
+      "stage_temperature_k": 0.015
+    },
+    "die": {
+      "width": 8450.0,
+      "height": 9100.0
+    },
+    "options": {
+      "ground_bridges": true,
+      "flux_holes": true,
+      "corner_marks": true,
+      "cpw_width": 10.0,
+      "cpw_gap": 6.0,
+      "bend_radius": 40.0
+    },
+    "components": [
+      {
+        "id": "F1_1",
+        "kind": "feedline",
+        "x": 4420.0,
+        "y": 1860.0,
+        "rot": 0,
+        "params": {
+          "length": 6660.0
+        }
+      },
+      {
+        "id": "F1_1in",
+        "kind": "bump",
+        "x": 990.0,
+        "y": 1860.0,
+        "rot": 0,
+        "params": {}
+      },
+      {
+        "id": "F1_1out",
+        "kind": "bump",
+        "x": 7850.0,
+        "y": 1860.0,
+        "rot": 180,
+        "params": {}
+      },
+      {
+        "id": "Q1",
+        "kind": "xmon",
+        "x": 1050.0,
+        "y": 900.0,
+        "rot": 0,
+        "params": {
+          "f01_ghz": 4.957
+        }
+      },
+      {
+        "id": "R1",
+        "kind": "resonator",
+        "x": 1435.0,
+        "y": 1833.0,
+        "rot": 0,
+        "params": {
+          "f_ghz": 6.7
+        }
+      },
+      {
+        "id": "D1",
+        "kind": "bump",
+        "x": 933.0,
+        "y": 480.0,
+        "rot": 90,
+        "params": {}
+      },
+      {
+        "id": "Q2",
+        "kind": "xmon",
+        "x": 2050.0,
+        "y": 900.0,
+        "rot": 0,
+        "params": {
+          "f01_ghz": 5.044
+        }
+      },
+      {
+        "id": "R2",
+        "kind": "resonator",
+        "x": 2435.0,
+        "y": 1833.0,
+        "rot": 0,
+        "params": {
+          "f_ghz": 7.1
+        }
+      },
+      {
+        "id": "D2",
+        "kind": "bump",
+        "x": 1933.0,
+        "y": 480.0,
+        "rot": 90,
+        "params": {}
+      },
+      {
+        "id": "Q3",
+        "kind": "xmon",
+        "x": 3050.0,
+        "y": 900.0,
+        "rot": 0,
+        "params": {
+          "f01_ghz": 5.0
+        }
+      },
+      {
+        "id": "R3",
+        "kind": "resonator",
+        "x": 3435.0,
+        "y": 1833.0,
+        "rot": 0,
+        "params": {
+          "f_ghz": 6.8
+        }
+      },
+      {
+        "id": "D3",
+        "kind": "bump",
+        "x": 2933.0,
+        "y": 480.0,
+        "rot": 90,
+        "params": {}
+      },
+      {
+        "id": "Q4",
+        "kind": "xmon",
+        "x": 4050.0,
+        "y": 900.0,
+        "rot": 0,
+        "params": {
+          "f01_ghz": 5.044
+        }
+      },
+      {
+        "id": "R4",
+        "kind": "resonator",
+        "x": 4435.0,
+        "y": 1833.0,
+        "rot": 0,
+        "params": {
+          "f_ghz": 7.2
+        }
+      },
+      {
+        "id": "D4",
+        "kind": "bump",
+        "x": 3933.0,
+        "y": 480.0,
+        "rot": 90,
+        "params": {}
+      },
+      {
+        "id": "Q5",
+        "kind": "xmon",
+        "x": 5050.0,
+        "y": 900.0,
+        "rot": 0,
+        "params": {
+          "f01_ghz": 4.957
+        }
+      },
+      {
+        "id": "R5",
+        "kind": "resonator",
+        "x": 5435.0,
+        "y": 1833.0,
+        "rot": 0,
+        "params": {
+          "f_ghz": 6.9
+        }
+      },
+      {
+        "id": "D5",
+        "kind": "bump",
+        "x": 4933.0,
+        "y": 480.0,
+        "rot": 90,
+        "params": {}
+      },
+      {
+        "id": "Q6",
+        "kind": "xmon",
+        "x": 6050.0,
+        "y": 900.0,
+        "rot": 0,
+        "params": {
+          "f01_ghz": 5.044
+        }
+      },
+      {
+        "id": "R6",
+        "kind": "resonator",
+        "x": 6435.0,
+        "y": 1833.0,
+        "rot": 0,
+        "params": {
+          "f_ghz": 7.3
+        }
+      },
+      {
+        "id": "D6",
+        "kind": "bump",
+        "x": 5933.0,
+        "y": 480.0,
+        "rot": 90,
+        "params": {}
+      },
+      {
+        "id": "Q7",
+        "kind": "xmon",
+        "x": 7050.0,
+        "y": 900.0,
+        "rot": 0,
+        "params": {
+          "f01_ghz": 5.0
+        }
+      },
+      {
+        "id": "R7",
+        "kind": "resonator",
+        "x": 7435.0,
+        "y": 1833.0,
+        "rot": 0,
+        "params": {
+          "f_ghz": 7.0
+        }
+      },
+      {
+        "id": "D7",
+        "kind": "bump",
+        "x": 6933.0,
+        "y": 480.0,
+        "rot": 90,
+        "params": {}
+      },
+      {
+        "id": "F2_1",
+        "kind": "feedline",
+        "x": 3420.0,
+        "y": 3520.0,
+        "rot": 0,
+        "params": {
+          "length": 4660.0
+        }
+      },
+      {
+        "id": "F2_1in",
+        "kind": "bump",
+        "x": 990.0,
+        "y": 3520.0,
+        "rot": 0,
+        "params": {}
+      },
+      {
+        "id": "F2_1out",
+        "kind": "bump",
+        "x": 5850.0,
+        "y": 3520.0,
+        "rot": 180,
+        "params": {}
+      },
+      {
+        "id": "Q8",
+        "kind": "xmon",
+        "x": 1050.0,
+        "y": 2560.0,
+        "rot": 0,
+        "params": {
+          "f01_ghz": 5.044
+        }
+      },
+      {
+        "id": "R8",
+        "kind": "resonator",
+        "x": 1435.0,
+        "y": 3493.0,
+        "rot": 0,
+        "params": {
+          "f_ghz": 6.7
+        }
+      },
+      {
+        "id": "D8",
+        "kind": "bump",
+        "x": 933.0,
+        "y": 2140.0,
+        "rot": 90,
+        "params": {}
+      },
+      {
+        "id": "Q9",
+        "kind": "xmon",
+        "x": 5050.0,
+        "y": 2560.0,
+        "rot": 0,
+        "params": {
+          "f01_ghz": 5.044
+        }
+      },
+      {
+        "id": "R9",
+        "kind": "resonator",
+        "x": 5435.0,
+        "y": 3493.0,
+        "rot": 0,
+        "params": {
+          "f_ghz": 7.1
+        }
+      },
+      {
+        "id": "D9",
+        "kind": "bump",
+        "x": 4933.0,
+        "y": 2140.0,
+        "rot": 90,
+        "params": {}
+      },
+      {
+        "id": "F3_1",
+        "kind": "feedline",
+        "x": 4420.0,
+        "y": 5180.0,
+        "rot": 0,
+        "params": {
+          "length": 6660.0
+        }
+      },
+      {
+        "id": "F3_1in",
+        "kind": "bump",
+        "x": 990.0,
+        "y": 5180.0,
+        "rot": 0,
+        "params": {}
+      },
+      {
+        "id": "F3_1out",
+        "kind": "bump",
+        "x": 7850.0,
+        "y": 5180.0,
+        "rot": 180,
+        "params": {}
+      },
+      {
+        "id": "Q10",
+        "kind": "xmon",
+        "x": 1050.0,
+        "y": 4220.0,
+        "rot": 0,
+        "params": {
+          "f01_ghz": 5.0
+        }
+      },
+      {
+        "id": "R10",
+        "kind": "resonator",
+        "x": 1435.0,
+        "y": 5153.0,
+        "rot": 0,
+        "params": {
+          "f_ghz": 6.7
+        }
+      },
+      {
+        "id": "D10",
+        "kind": "bump",
+        "x": 933.0,
+        "y": 3800.0,
+        "rot": 90,
+        "params": {}
+      },
+      {
+        "id": "Q11",
+        "kind": "xmon",
+        "x": 2050.0,
+        "y": 4220.0,
+        "rot": 0,
+        "params": {
+          "f01_ghz": 5.044
+        }
+      },
+      {
+        "id": "R11",
+        "kind": "resonator",
+        "x": 2435.0,
+        "y": 5153.0,
+        "rot": 0,
+        "params": {
+          "f_ghz": 7.1
+        }
+      },
+      {
+        "id": "D11",
+        "kind": "bump",
+        "x": 1933.0,
+        "y": 3800.0,
+        "rot": 90,
+        "params": {}
+      },
+      {
+        "id": "Q12",
+        "kind": "xmon",
+        "x": 3050.0,
+        "y": 4220.0,
+        "rot": 0,
+        "params": {
+          "f01_ghz": 4.957
+        }
+      },
+      {
+        "id": "R12",
+        "kind": "resonator",
+        "x": 3435.0,
+        "y": 5153.0,
+        "rot": 0,
+        "params": {
+          "f_ghz": 6.8
+        }
+      },
+      {
+        "id": "D12",
+        "kind": "bump",
+        "x": 2933.0,
+        "y": 3800.0,
+        "rot": 90,
+        "params": {}
+      },
+      {
+        "id": "Q13",
+        "kind": "xmon",
+        "x": 4050.0,
+        "y": 4220.0,
+        "rot": 0,
+        "params": {
+          "f01_ghz": 5.044
+        }
+      },
+      {
+        "id": "R13",
+        "kind": "resonator",
+        "x": 4435.0,
+        "y": 5153.0,
+        "rot": 0,
+        "params": {
+          "f_ghz": 7.2
+        }
+      },
+      {
+        "id": "D13",
+        "kind": "bump",
+        "x": 3933.0,
+        "y": 3800.0,
+        "rot": 90,
+        "params": {}
+      },
+      {
+        "id": "Q14",
+        "kind": "xmon",
+        "x": 5050.0,
+        "y": 4220.0,
+        "rot": 0,
+        "params": {
+          "f01_ghz": 5.0
+        }
+      },
+      {
+        "id": "R14",
+        "kind": "resonator",
+        "x": 5435.0,
+        "y": 5153.0,
+        "rot": 0,
+        "params": {
+          "f_ghz": 6.9
+        }
+      },
+      {
+        "id": "D14",
+        "kind": "bump",
+        "x": 4933.0,
+        "y": 3800.0,
+        "rot": 90,
+        "params": {}
+      },
+      {
+        "id": "Q15",
+        "kind": "xmon",
+        "x": 6050.0,
+        "y": 4220.0,
+        "rot": 0,
+        "params": {
+          "f01_ghz": 5.044
+        }
+      },
+      {
+        "id": "R15",
+        "kind": "resonator",
+        "x": 6435.0,
+        "y": 5153.0,
+        "rot": 0,
+        "params": {
+          "f_ghz": 7.3
+        }
+      },
+      {
+        "id": "D15",
+        "kind": "bump",
+        "x": 5933.0,
+        "y": 3800.0,
+        "rot": 90,
+        "params": {}
+      },
+      {
+        "id": "Q16",
+        "kind": "xmon",
+        "x": 7050.0,
+        "y": 4220.0,
+        "rot": 0,
+        "params": {
+          "f01_ghz": 4.957
+        }
+      },
+      {
+        "id": "R16",
+        "kind": "resonator",
+        "x": 7435.0,
+        "y": 5153.0,
+        "rot": 0,
+        "params": {
+          "f_ghz": 7.0
+        }
+      },
+      {
+        "id": "D16",
+        "kind": "bump",
+        "x": 6933.0,
+        "y": 3800.0,
+        "rot": 90,
+        "params": {}
+      },
+      {
+        "id": "F4_1",
+        "kind": "feedline",
+        "x": 5420.0,
+        "y": 6840.0,
+        "rot": 0,
+        "params": {
+          "length": 4660.0
+        }
+      },
+      {
+        "id": "F4_1in",
+        "kind": "bump",
+        "x": 2990.0,
+        "y": 6840.0,
+        "rot": 0,
+        "params": {}
+      },
+      {
+        "id": "F4_1out",
+        "kind": "bump",
+        "x": 7850.0,
+        "y": 6840.0,
+        "rot": 180,
+        "params": {}
+      },
+      {
+        "id": "Q17",
+        "kind": "xmon",
+        "x": 3050.0,
+        "y": 5880.0,
+        "rot": 0,
+        "params": {
+          "f01_ghz": 5.044
+        }
+      },
+      {
+        "id": "R17",
+        "kind": "resonator",
+        "x": 3435.0,
+        "y": 6813.0,
+        "rot": 0,
+        "params": {
+          "f_ghz": 6.7
+        }
+      },
+      {
+        "id": "D17",
+        "kind": "bump",
+        "x": 2933.0,
+        "y": 5460.0,
+        "rot": 90,
+        "params": {}
+      },
+      {
+        "id": "Q18",
+        "kind": "xmon",
+        "x": 7050.0,
+        "y": 5880.0,
+        "rot": 0,
+        "params": {
+          "f01_ghz": 5.044
+        }
+      },
+      {
+        "id": "R18",
+        "kind": "resonator",
+        "x": 7435.0,
+        "y": 6813.0,
+        "rot": 0,
+        "params": {
+          "f_ghz": 7.1
+        }
+      },
+      {
+        "id": "D18",
+        "kind": "bump",
+        "x": 6933.0,
+        "y": 5460.0,
+        "rot": 90,
+        "params": {}
+      },
+      {
+        "id": "F5_1",
+        "kind": "feedline",
+        "x": 3420.0,
+        "y": 8500.0,
+        "rot": 0,
+        "params": {
+          "length": 4660.0
+        }
+      },
+      {
+        "id": "F5_1in",
+        "kind": "bump",
+        "x": 990.0,
+        "y": 8500.0,
+        "rot": 0,
+        "params": {}
+      },
+      {
+        "id": "F5_1out",
+        "kind": "bump",
+        "x": 5850.0,
+        "y": 8500.0,
+        "rot": 180,
+        "params": {}
+      },
+      {
+        "id": "Q19",
+        "kind": "xmon",
+        "x": 1050.0,
+        "y": 7540.0,
+        "rot": 0,
+        "params": {
+          "f01_ghz": 4.957
+        }
+      },
+      {
+        "id": "R19",
+        "kind": "resonator",
+        "x": 1435.0,
+        "y": 8473.0,
+        "rot": 0,
+        "params": {
+          "f_ghz": 6.7
+        }
+      },
+      {
+        "id": "D19",
+        "kind": "bump",
+        "x": 933.0,
+        "y": 7120.0,
+        "rot": 90,
+        "params": {}
+      },
+      {
+        "id": "Q20",
+        "kind": "xmon",
+        "x": 2050.0,
+        "y": 7540.0,
+        "rot": 0,
+        "params": {
+          "f01_ghz": 5.044
+        }
+      },
+      {
+        "id": "R20",
+        "kind": "resonator",
+        "x": 2435.0,
+        "y": 8473.0,
+        "rot": 0,
+        "params": {
+          "f_ghz": 7.1
+        }
+      },
+      {
+        "id": "D20",
+        "kind": "bump",
+        "x": 1933.0,
+        "y": 7120.0,
+        "rot": 90,
+        "params": {}
+      },
+      {
+        "id": "Q21",
+        "kind": "xmon",
+        "x": 3050.0,
+        "y": 7540.0,
+        "rot": 0,
+        "params": {
+          "f01_ghz": 5.0
+        }
+      },
+      {
+        "id": "R21",
+        "kind": "resonator",
+        "x": 3435.0,
+        "y": 8473.0,
+        "rot": 0,
+        "params": {
+          "f_ghz": 6.8
+        }
+      },
+      {
+        "id": "D21",
+        "kind": "bump",
+        "x": 2933.0,
+        "y": 7120.0,
+        "rot": 90,
+        "params": {}
+      },
+      {
+        "id": "Q22",
+        "kind": "xmon",
+        "x": 4050.0,
+        "y": 7540.0,
+        "rot": 0,
+        "params": {
+          "f01_ghz": 5.044
+        }
+      },
+      {
+        "id": "R22",
+        "kind": "resonator",
+        "x": 4435.0,
+        "y": 8473.0,
+        "rot": 0,
+        "params": {
+          "f_ghz": 7.2
+        }
+      },
+      {
+        "id": "D22",
+        "kind": "bump",
+        "x": 3933.0,
+        "y": 7120.0,
+        "rot": 90,
+        "params": {}
+      },
+      {
+        "id": "Q23",
+        "kind": "xmon",
+        "x": 5050.0,
+        "y": 7540.0,
+        "rot": 0,
+        "params": {
+          "f01_ghz": 4.957
+        }
+      },
+      {
+        "id": "R23",
+        "kind": "resonator",
+        "x": 5435.0,
+        "y": 8473.0,
+        "rot": 0,
+        "params": {
+          "f_ghz": 6.9
+        }
+      },
+      {
+        "id": "D23",
+        "kind": "bump",
+        "x": 4933.0,
+        "y": 7120.0,
+        "rot": 90,
+        "params": {}
+      }
+    ],
+    "wires": [
+      {
+        "id": "wF1_1in",
+        "a": {
+          "c": "F1_1",
+          "p": "a"
+        },
+        "b": {
+          "c": "F1_1in",
+          "p": "c"
+        },
+        "path": []
+      },
+      {
+        "id": "wF1_1out",
+        "a": {
+          "c": "F1_1",
+          "p": "b"
+        },
+        "b": {
+          "c": "F1_1out",
+          "p": "c"
+        },
+        "path": []
+      },
+      {
+        "id": "wr1",
+        "a": {
+          "c": "Q1",
+          "p": "ro"
+        },
+        "b": {
+          "c": "R1",
+          "p": "q"
+        },
+        "path": []
+      },
+      {
+        "id": "wD1",
+        "a": {
+          "c": "D1",
+          "p": "c"
+        },
+        "b": {
+          "c": "Q1",
+          "p": "drive"
+        },
+        "path": []
+      },
+      {
+        "id": "wr2",
+        "a": {
+          "c": "Q2",
+          "p": "ro"
+        },
+        "b": {
+          "c": "R2",
+          "p": "q"
+        },
+        "path": []
+      },
+      {
+        "id": "wD2",
+        "a": {
+          "c": "D2",
+          "p": "c"
+        },
+        "b": {
+          "c": "Q2",
+          "p": "drive"
+        },
+        "path": []
+      },
+      {
+        "id": "wr3",
+        "a": {
+          "c": "Q3",
+          "p": "ro"
+        },
+        "b": {
+          "c": "R3",
+          "p": "q"
+        },
+        "path": []
+      },
+      {
+        "id": "wD3",
+        "a": {
+          "c": "D3",
+          "p": "c"
+        },
+        "b": {
+          "c": "Q3",
+          "p": "drive"
+        },
+        "path": []
+      },
+      {
+        "id": "wr4",
+        "a": {
+          "c": "Q4",
+          "p": "ro"
+        },
+        "b": {
+          "c": "R4",
+          "p": "q"
+        },
+        "path": []
+      },
+      {
+        "id": "wD4",
+        "a": {
+          "c": "D4",
+          "p": "c"
+        },
+        "b": {
+          "c": "Q4",
+          "p": "drive"
+        },
+        "path": []
+      },
+      {
+        "id": "wr5",
+        "a": {
+          "c": "Q5",
+          "p": "ro"
+        },
+        "b": {
+          "c": "R5",
+          "p": "q"
+        },
+        "path": []
+      },
+      {
+        "id": "wD5",
+        "a": {
+          "c": "D5",
+          "p": "c"
+        },
+        "b": {
+          "c": "Q5",
+          "p": "drive"
+        },
+        "path": []
+      },
+      {
+        "id": "wr6",
+        "a": {
+          "c": "Q6",
+          "p": "ro"
+        },
+        "b": {
+          "c": "R6",
+          "p": "q"
+        },
+        "path": []
+      },
+      {
+        "id": "wD6",
+        "a": {
+          "c": "D6",
+          "p": "c"
+        },
+        "b": {
+          "c": "Q6",
+          "p": "drive"
+        },
+        "path": []
+      },
+      {
+        "id": "wr7",
+        "a": {
+          "c": "Q7",
+          "p": "ro"
+        },
+        "b": {
+          "c": "R7",
+          "p": "q"
+        },
+        "path": []
+      },
+      {
+        "id": "wD7",
+        "a": {
+          "c": "D7",
+          "p": "c"
+        },
+        "b": {
+          "c": "Q7",
+          "p": "drive"
+        },
+        "path": []
+      },
+      {
+        "id": "wF2_1in",
+        "a": {
+          "c": "F2_1",
+          "p": "a"
+        },
+        "b": {
+          "c": "F2_1in",
+          "p": "c"
+        },
+        "path": []
+      },
+      {
+        "id": "wF2_1out",
+        "a": {
+          "c": "F2_1",
+          "p": "b"
+        },
+        "b": {
+          "c": "F2_1out",
+          "p": "c"
+        },
+        "path": []
+      },
+      {
+        "id": "wr8",
+        "a": {
+          "c": "Q8",
+          "p": "ro"
+        },
+        "b": {
+          "c": "R8",
+          "p": "q"
+        },
+        "path": []
+      },
+      {
+        "id": "wD8",
+        "a": {
+          "c": "D8",
+          "p": "c"
+        },
+        "b": {
+          "c": "Q8",
+          "p": "drive"
+        },
+        "path": []
+      },
+      {
+        "id": "wr9",
+        "a": {
+          "c": "Q9",
+          "p": "ro"
+        },
+        "b": {
+          "c": "R9",
+          "p": "q"
+        },
+        "path": []
+      },
+      {
+        "id": "wD9",
+        "a": {
+          "c": "D9",
+          "p": "c"
+        },
+        "b": {
+          "c": "Q9",
+          "p": "drive"
+        },
+        "path": []
+      },
+      {
+        "id": "wF3_1in",
+        "a": {
+          "c": "F3_1",
+          "p": "a"
+        },
+        "b": {
+          "c": "F3_1in",
+          "p": "c"
+        },
+        "path": []
+      },
+      {
+        "id": "wF3_1out",
+        "a": {
+          "c": "F3_1",
+          "p": "b"
+        },
+        "b": {
+          "c": "F3_1out",
+          "p": "c"
+        },
+        "path": []
+      },
+      {
+        "id": "wr10",
+        "a": {
+          "c": "Q10",
+          "p": "ro"
+        },
+        "b": {
+          "c": "R10",
+          "p": "q"
+        },
+        "path": []
+      },
+      {
+        "id": "wD10",
+        "a": {
+          "c": "D10",
+          "p": "c"
+        },
+        "b": {
+          "c": "Q10",
+          "p": "drive"
+        },
+        "path": []
+      },
+      {
+        "id": "wr11",
+        "a": {
+          "c": "Q11",
+          "p": "ro"
+        },
+        "b": {
+          "c": "R11",
+          "p": "q"
+        },
+        "path": []
+      },
+      {
+        "id": "wD11",
+        "a": {
+          "c": "D11",
+          "p": "c"
+        },
+        "b": {
+          "c": "Q11",
+          "p": "drive"
+        },
+        "path": []
+      },
+      {
+        "id": "wr12",
+        "a": {
+          "c": "Q12",
+          "p": "ro"
+        },
+        "b": {
+          "c": "R12",
+          "p": "q"
+        },
+        "path": []
+      },
+      {
+        "id": "wD12",
+        "a": {
+          "c": "D12",
+          "p": "c"
+        },
+        "b": {
+          "c": "Q12",
+          "p": "drive"
+        },
+        "path": []
+      },
+      {
+        "id": "wr13",
+        "a": {
+          "c": "Q13",
+          "p": "ro"
+        },
+        "b": {
+          "c": "R13",
+          "p": "q"
+        },
+        "path": []
+      },
+      {
+        "id": "wD13",
+        "a": {
+          "c": "D13",
+          "p": "c"
+        },
+        "b": {
+          "c": "Q13",
+          "p": "drive"
+        },
+        "path": []
+      },
+      {
+        "id": "wr14",
+        "a": {
+          "c": "Q14",
+          "p": "ro"
+        },
+        "b": {
+          "c": "R14",
+          "p": "q"
+        },
+        "path": []
+      },
+      {
+        "id": "wD14",
+        "a": {
+          "c": "D14",
+          "p": "c"
+        },
+        "b": {
+          "c": "Q14",
+          "p": "drive"
+        },
+        "path": []
+      },
+      {
+        "id": "wr15",
+        "a": {
+          "c": "Q15",
+          "p": "ro"
+        },
+        "b": {
+          "c": "R15",
+          "p": "q"
+        },
+        "path": []
+      },
+      {
+        "id": "wD15",
+        "a": {
+          "c": "D15",
+          "p": "c"
+        },
+        "b": {
+          "c": "Q15",
+          "p": "drive"
+        },
+        "path": []
+      },
+      {
+        "id": "wr16",
+        "a": {
+          "c": "Q16",
+          "p": "ro"
+        },
+        "b": {
+          "c": "R16",
+          "p": "q"
+        },
+        "path": []
+      },
+      {
+        "id": "wD16",
+        "a": {
+          "c": "D16",
+          "p": "c"
+        },
+        "b": {
+          "c": "Q16",
+          "p": "drive"
+        },
+        "path": []
+      },
+      {
+        "id": "wF4_1in",
+        "a": {
+          "c": "F4_1",
+          "p": "a"
+        },
+        "b": {
+          "c": "F4_1in",
+          "p": "c"
+        },
+        "path": []
+      },
+      {
+        "id": "wF4_1out",
+        "a": {
+          "c": "F4_1",
+          "p": "b"
+        },
+        "b": {
+          "c": "F4_1out",
+          "p": "c"
+        },
+        "path": []
+      },
+      {
+        "id": "wr17",
+        "a": {
+          "c": "Q17",
+          "p": "ro"
+        },
+        "b": {
+          "c": "R17",
+          "p": "q"
+        },
+        "path": []
+      },
+      {
+        "id": "wD17",
+        "a": {
+          "c": "D17",
+          "p": "c"
+        },
+        "b": {
+          "c": "Q17",
+          "p": "drive"
+        },
+        "path": []
+      },
+      {
+        "id": "wr18",
+        "a": {
+          "c": "Q18",
+          "p": "ro"
+        },
+        "b": {
+          "c": "R18",
+          "p": "q"
+        },
+        "path": []
+      },
+      {
+        "id": "wD18",
+        "a": {
+          "c": "D18",
+          "p": "c"
+        },
+        "b": {
+          "c": "Q18",
+          "p": "drive"
+        },
+        "path": []
+      },
+      {
+        "id": "wF5_1in",
+        "a": {
+          "c": "F5_1",
+          "p": "a"
+        },
+        "b": {
+          "c": "F5_1in",
+          "p": "c"
+        },
+        "path": []
+      },
+      {
+        "id": "wF5_1out",
+        "a": {
+          "c": "F5_1",
+          "p": "b"
+        },
+        "b": {
+          "c": "F5_1out",
+          "p": "c"
+        },
+        "path": []
+      },
+      {
+        "id": "wr19",
+        "a": {
+          "c": "Q19",
+          "p": "ro"
+        },
+        "b": {
+          "c": "R19",
+          "p": "q"
+        },
+        "path": []
+      },
+      {
+        "id": "wD19",
+        "a": {
+          "c": "D19",
+          "p": "c"
+        },
+        "b": {
+          "c": "Q19",
+          "p": "drive"
+        },
+        "path": []
+      },
+      {
+        "id": "wr20",
+        "a": {
+          "c": "Q20",
+          "p": "ro"
+        },
+        "b": {
+          "c": "R20",
+          "p": "q"
+        },
+        "path": []
+      },
+      {
+        "id": "wD20",
+        "a": {
+          "c": "D20",
+          "p": "c"
+        },
+        "b": {
+          "c": "Q20",
+          "p": "drive"
+        },
+        "path": []
+      },
+      {
+        "id": "wr21",
+        "a": {
+          "c": "Q21",
+          "p": "ro"
+        },
+        "b": {
+          "c": "R21",
+          "p": "q"
+        },
+        "path": []
+      },
+      {
+        "id": "wD21",
+        "a": {
+          "c": "D21",
+          "p": "c"
+        },
+        "b": {
+          "c": "Q21",
+          "p": "drive"
+        },
+        "path": []
+      },
+      {
+        "id": "wr22",
+        "a": {
+          "c": "Q22",
+          "p": "ro"
+        },
+        "b": {
+          "c": "R22",
+          "p": "q"
+        },
+        "path": []
+      },
+      {
+        "id": "wD22",
+        "a": {
+          "c": "D22",
+          "p": "c"
+        },
+        "b": {
+          "c": "Q22",
+          "p": "drive"
+        },
+        "path": []
+      },
+      {
+        "id": "wr23",
+        "a": {
+          "c": "Q23",
+          "p": "ro"
+        },
+        "b": {
+          "c": "R23",
+          "p": "q"
+        },
+        "path": []
+      },
+      {
+        "id": "wD23",
+        "a": {
+          "c": "D23",
+          "p": "c"
+        },
+        "b": {
+          "c": "Q23",
+          "p": "drive"
+        },
+        "path": []
+      },
+      {
+        "id": "wc1",
+        "a": {
+          "c": "Q1",
+          "p": "e"
+        },
+        "b": {
+          "c": "Q2",
+          "p": "w"
+        },
+        "path": []
+      },
+      {
+        "id": "wc2",
+        "a": {
+          "c": "Q1",
+          "p": "n"
+        },
+        "b": {
+          "c": "Q8",
+          "p": "s"
+        },
+        "path": []
+      },
+      {
+        "id": "wc3",
+        "a": {
+          "c": "Q2",
+          "p": "e"
+        },
+        "b": {
+          "c": "Q3",
+          "p": "w"
+        },
+        "path": []
+      },
+      {
+        "id": "wc4",
+        "a": {
+          "c": "Q3",
+          "p": "e"
+        },
+        "b": {
+          "c": "Q4",
+          "p": "w"
+        },
+        "path": []
+      },
+      {
+        "id": "wc5",
+        "a": {
+          "c": "Q4",
+          "p": "e"
+        },
+        "b": {
+          "c": "Q5",
+          "p": "w"
+        },
+        "path": []
+      },
+      {
+        "id": "wc6",
+        "a": {
+          "c": "Q5",
+          "p": "e"
+        },
+        "b": {
+          "c": "Q6",
+          "p": "w"
+        },
+        "path": []
+      },
+      {
+        "id": "wc7",
+        "a": {
+          "c": "Q5",
+          "p": "n"
+        },
+        "b": {
+          "c": "Q9",
+          "p": "s"
+        },
+        "path": []
+      },
+      {
+        "id": "wc8",
+        "a": {
+          "c": "Q6",
+          "p": "e"
+        },
+        "b": {
+          "c": "Q7",
+          "p": "w"
+        },
+        "path": []
+      },
+      {
+        "id": "wc9",
+        "a": {
+          "c": "Q8",
+          "p": "n"
+        },
+        "b": {
+          "c": "Q10",
+          "p": "s"
+        },
+        "path": []
+      },
+      {
+        "id": "wc10",
+        "a": {
+          "c": "Q9",
+          "p": "n"
+        },
+        "b": {
+          "c": "Q14",
+          "p": "s"
+        },
+        "path": []
+      },
+      {
+        "id": "wc11",
+        "a": {
+          "c": "Q10",
+          "p": "e"
+        },
+        "b": {
+          "c": "Q11",
+          "p": "w"
+        },
+        "path": []
+      },
+      {
+        "id": "wc12",
+        "a": {
+          "c": "Q11",
+          "p": "e"
+        },
+        "b": {
+          "c": "Q12",
+          "p": "w"
+        },
+        "path": []
+      },
+      {
+        "id": "wc13",
+        "a": {
+          "c": "Q12",
+          "p": "e"
+        },
+        "b": {
+          "c": "Q13",
+          "p": "w"
+        },
+        "path": []
+      },
+      {
+        "id": "wc14",
+        "a": {
+          "c": "Q12",
+          "p": "n"
+        },
+        "b": {
+          "c": "Q17",
+          "p": "s"
+        },
+        "path": []
+      },
+      {
+        "id": "wc15",
+        "a": {
+          "c": "Q13",
+          "p": "e"
+        },
+        "b": {
+          "c": "Q14",
+          "p": "w"
+        },
+        "path": []
+      },
+      {
+        "id": "wc16",
+        "a": {
+          "c": "Q14",
+          "p": "e"
+        },
+        "b": {
+          "c": "Q15",
+          "p": "w"
+        },
+        "path": []
+      },
+      {
+        "id": "wc17",
+        "a": {
+          "c": "Q15",
+          "p": "e"
+        },
+        "b": {
+          "c": "Q16",
+          "p": "w"
+        },
+        "path": []
+      },
+      {
+        "id": "wc18",
+        "a": {
+          "c": "Q16",
+          "p": "n"
+        },
+        "b": {
+          "c": "Q18",
+          "p": "s"
+        },
+        "path": []
+      },
+      {
+        "id": "wc19",
+        "a": {
+          "c": "Q17",
+          "p": "n"
+        },
+        "b": {
+          "c": "Q21",
+          "p": "s"
+        },
+        "path": []
+      },
+      {
+        "id": "wc20",
+        "a": {
+          "c": "Q19",
+          "p": "e"
+        },
+        "b": {
+          "c": "Q20",
+          "p": "w"
+        },
+        "path": []
+      },
+      {
+        "id": "wc21",
+        "a": {
+          "c": "Q20",
+          "p": "e"
+        },
+        "b": {
+          "c": "Q21",
+          "p": "w"
+        },
+        "path": []
+      },
+      {
+        "id": "wc22",
+        "a": {
+          "c": "Q21",
+          "p": "e"
+        },
+        "b": {
+          "c": "Q22",
+          "p": "w"
+        },
+        "path": []
+      },
+      {
+        "id": "wc23",
+        "a": {
+          "c": "Q22",
+          "p": "e"
+        },
+        "b": {
+          "c": "Q23",
+          "p": "w"
+        },
+        "path": []
+      }
+    ]
+  },
+  "process": {
+    "id": "sansqrit-demo-al",
+    "revision": "1",
+    "name": "Sansqrit demonstration process (aluminium on silicon)",
+    "kind": "synthetic",
+    "notes": [
+      "Demonstration values. No foundry has approved this process, so releases made with it stay at review stage.",
+      "Width, spacing, bridge and edge rules follow the public values tabulated in arXiv:2604.11379 (Q-EDA rule set and CMC white paper comparison).",
+      "Junction resistance spread is the as-fabricated 4.6 % reported in arXiv:2009.00781.",
+      "Critical current density, junction capacitance, loss and noise values are typical assumptions. Replace them with measured data."
+    ],
+    "authorization": null,
+    "stack": {
+      "substrate": "High-resistivity silicon",
+      "substrate_er": 11.9,
+      "substrate_thickness_um": 500.0,
+      "metal": "Aluminium",
+      "metal_thickness_nm": 200.0,
+      "metal_tc_k": 1.2,
+      "metal_lambda0_nm": 50.0,
+      "jj_tc_k": 1.2,
+      "jc_ua_um2": 1.0,
+      "jj_cap_ff_um2": 50.0,
+      "sigma_rn": 0.046,
+      "surface_loss_10um": 1e-6,
+      "substrate_tan_delta": 1e-7,
+      "xqp": 1e-8,
+      "flux_noise_uphi0": 1.5
+    },
+    "rules": {
+      "min_metal_width": 4.0,
+      "min_etch_width": 3.0,
+      "min_jj_width": 0.1,
+      "edge_clearance": 200.0,
+      "bridge_span_min": 50.0,
+      "bridge_span_max": 100.0,
+      "bridge_pad_min": 10.0,
+      "jj_contact_overlap": 2.0,
+      "max_die_width": 26000.0,
+      "max_die_height": 33000.0,
+      "min_bend_radius": 20.0,
+      "max_unbridged_cpw": 1500.0
+    },
+    "wafer": {
+      "diameter_mm": 200.0,
+      "edge_exclusion_mm": 5.0,
+      "street_um": 200.0
+    },
+    "layers": [
+      {
+        "purpose": "base_etch",
+        "name": "M1_ETCH",
+        "layer": 1,
+        "datatype": 0,
+        "polarity": "dark",
+        "mask": true,
+        "color": "#0369A1"
+      },
+      {
+        "purpose": "flux_hole",
+        "name": "M1_HOLES",
+        "layer": 1,
+        "datatype": 1,
+        "polarity": "dark",
+        "mask": true,
+        "color": "#7FA8C4"
+      },
+      {
+        "purpose": "jj_bottom",
+        "name": "JJ_BOTTOM",
+        "layer": 2,
+        "datatype": 0,
+        "polarity": "clear",
+        "mask": true,
+        "color": "#E8472B"
+      },
+      {
+        "purpose": "jj_top",
+        "name": "JJ_TOP",
+        "layer": 3,
+        "datatype": 0,
+        "polarity": "clear",
+        "mask": true,
+        "color": "#B45091"
+      },
+      {
+        "purpose": "bridge_pad",
+        "name": "AB_PAD",
+        "layer": 4,
+        "datatype": 0,
+        "polarity": "clear",
+        "mask": true,
+        "color": "#04867D"
+      },
+      {
+        "purpose": "bridge_span",
+        "name": "AB_SPAN",
+        "layer": 5,
+        "datatype": 0,
+        "polarity": "clear",
+        "mask": true,
+        "color": "#3CB5AB"
+      },
+      {
+        "purpose": "bump_pad",
+        "name": "BUMP",
+        "layer": 6,
+        "datatype": 0,
+        "polarity": "clear",
+        "mask": true,
+        "color": "#7849B8"
+      },
+      {
+        "purpose": "mark",
+        "name": "ALIGN",
+        "layer": 7,
+        "datatype": 0,
+        "polarity": "clear",
+        "mask": true,
+        "color": "#8C6D00"
+      },
+      {
+        "purpose": "die",
+        "name": "DIE",
+        "layer": 10,
+        "datatype": 0,
+        "polarity": "none",
+        "mask": false,
+        "color": "#5F6B7A"
+      },
+      {
+        "purpose": "lvs_cut",
+        "name": "LVS_CUT",
+        "layer": 60,
+        "datatype": 0,
+        "polarity": "none",
+        "mask": false,
+        "color": "#AD4517"
+      },
+      {
+        "purpose": "label",
+        "name": "LABEL",
+        "layer": 61,
+        "datatype": 0,
+        "polarity": "none",
+        "mask": false,
+        "color": "#161616"
+      }
+    ],
+    "steps": [
+      {
+        "name": "Substrate clean",
+        "detail": "Strip native oxide, load to vacuum",
+        "layers": []
+      },
+      {
+        "name": "Alignment marks",
+        "detail": "Lift-off of high-contrast marks for e-beam registration",
+        "layers": [
+          "mark"
+        ]
+      },
+      {
+        "name": "Base metal",
+        "detail": "Deposit 200 nm aluminium",
+        "layers": []
+      },
+      {
+        "name": "Base etch",
+        "detail": "Optical lithography, etch gaps and flux-trapping holes (dark field)",
+        "layers": [
+          "base_etch",
+          "flux_hole"
+        ]
+      },
+      {
+        "name": "Junctions",
+        "detail": "E-beam lithography, evaporate bottom electrode, oxidise, evaporate top electrode, lift off",
+        "layers": [
+          "jj_bottom",
+          "jj_top"
+        ]
+      },
+      {
+        "name": "Airbridges",
+        "detail": "Pattern pads and sacrificial resist, deposit span, release",
+        "layers": [
+          "bridge_pad",
+          "bridge_span"
+        ]
+      },
+      {
+        "name": "Bumps",
+        "detail": "Under-bump metal and indium for vertical connections",
+        "layers": [
+          "bump_pad"
+        ]
+      },
+      {
+        "name": "Test and dice",
+        "detail": "Room-temperature junction resistance, dice on streets",
+        "layers": [
+          "die"
+        ]
+      }
+    ]
+  },
+  "design_sha256": "e4a495f5081c42a34849225ee827f85767c745b6fa91c635cf2d57c5740760dd"
+}

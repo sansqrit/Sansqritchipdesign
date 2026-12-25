@@ -1,0 +1,576 @@
+{
+  "format": "sansqrit-chip",
+  "sqc_version": "1.0",
+  "created_with": "sansqrit-chip 0.1.0",
+  "about": {
+    "summary": "Two qubits, a tunable coupler between them and a direct wire. At one coupler setting both paths cancel and the qubits no longer feel each other.",
+    "organization": "Concept after Google, IBM and others",
+    "year": 2018,
+    "modality": "superconducting",
+    "origin": "concept",
+    "published": [
+      {
+        "what": "Coupling scheme",
+        "value": "Yan et al. 2018",
+        "source": "https://arxiv.org/abs/1803.09813"
+      }
+    ],
+    "differences": []
+  },
+  "design": {
+    "schema_version": "1.0.0",
+    "project_id": "tunable-coupler-pair",
+    "name": "Tunable coupler pair",
+    "technology": "superconducting_transmon",
+    "process": {
+      "id": "sansqrit-demo-al",
+      "revision": "1"
+    },
+    "operating": {
+      "stage_temperature_k": 0.015
+    },
+    "die": {
+      "width": 5000.0,
+      "height": 4000.0
+    },
+    "options": {
+      "ground_bridges": true,
+      "flux_holes": true,
+      "corner_marks": true,
+      "cpw_width": 10.0,
+      "cpw_gap": 6.0,
+      "bend_radius": 40.0
+    },
+    "components": [
+      {
+        "id": "Q1",
+        "kind": "xmon",
+        "x": 1500.0,
+        "y": 1500.0,
+        "rot": 0,
+        "params": {
+          "f01_ghz": 5.0,
+          "tunable": 1.0
+        }
+      },
+      {
+        "id": "F1",
+        "kind": "feedline",
+        "x": 1830.0,
+        "y": 2460.0,
+        "rot": 0,
+        "params": {
+          "length": 800.0
+        }
+      },
+      {
+        "id": "R1",
+        "kind": "resonator",
+        "x": 1885.0,
+        "y": 2433.0,
+        "rot": 0,
+        "params": {
+          "f_ghz": 6.9
+        }
+      },
+      {
+        "id": "RI1",
+        "kind": "bump",
+        "x": 1330.0,
+        "y": 2460.0,
+        "rot": 0,
+        "params": {}
+      },
+      {
+        "id": "RO1",
+        "kind": "bump",
+        "x": 2330.0,
+        "y": 2460.0,
+        "rot": 180,
+        "params": {}
+      },
+      {
+        "id": "D1",
+        "kind": "bump",
+        "x": 1383.0,
+        "y": 1080.0,
+        "rot": 90,
+        "params": {}
+      },
+      {
+        "id": "Z1",
+        "kind": "bump",
+        "x": 1640.0,
+        "y": 1080.0,
+        "rot": 90,
+        "params": {}
+      },
+      {
+        "id": "Q2",
+        "kind": "xmon",
+        "x": 2900.0,
+        "y": 1500.0,
+        "rot": 0,
+        "params": {
+          "f01_ghz": 5.12,
+          "tunable": 1.0
+        }
+      },
+      {
+        "id": "F2",
+        "kind": "feedline",
+        "x": 3230.0,
+        "y": 2460.0,
+        "rot": 0,
+        "params": {
+          "length": 800.0
+        }
+      },
+      {
+        "id": "R2",
+        "kind": "resonator",
+        "x": 3285.0,
+        "y": 2433.0,
+        "rot": 0,
+        "params": {
+          "f_ghz": 7.1
+        }
+      },
+      {
+        "id": "RI2",
+        "kind": "bump",
+        "x": 2730.0,
+        "y": 2460.0,
+        "rot": 0,
+        "params": {}
+      },
+      {
+        "id": "RO2",
+        "kind": "bump",
+        "x": 3730.0,
+        "y": 2460.0,
+        "rot": 180,
+        "params": {}
+      },
+      {
+        "id": "D2",
+        "kind": "bump",
+        "x": 2783.0,
+        "y": 1080.0,
+        "rot": 90,
+        "params": {}
+      },
+      {
+        "id": "Z2",
+        "kind": "bump",
+        "x": 3040.0,
+        "y": 1080.0,
+        "rot": 90,
+        "params": {}
+      },
+      {
+        "id": "K1",
+        "kind": "coupler",
+        "x": 2200.0,
+        "y": 1500.0,
+        "rot": 0,
+        "params": {}
+      },
+      {
+        "id": "ZK",
+        "kind": "bump",
+        "x": 2253.0,
+        "y": 1080.0,
+        "rot": 90,
+        "params": {}
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "a": {
+          "c": "Q1",
+          "p": "ro"
+        },
+        "b": {
+          "c": "R1",
+          "p": "q"
+        },
+        "path": []
+      },
+      {
+        "id": "w2",
+        "a": {
+          "c": "RI1",
+          "p": "c"
+        },
+        "b": {
+          "c": "F1",
+          "p": "a"
+        },
+        "path": []
+      },
+      {
+        "id": "w3",
+        "a": {
+          "c": "RO1",
+          "p": "c"
+        },
+        "b": {
+          "c": "F1",
+          "p": "b"
+        },
+        "path": []
+      },
+      {
+        "id": "w4",
+        "a": {
+          "c": "D1",
+          "p": "c"
+        },
+        "b": {
+          "c": "Q1",
+          "p": "drive"
+        },
+        "path": []
+      },
+      {
+        "id": "w5",
+        "a": {
+          "c": "Z1",
+          "p": "c"
+        },
+        "b": {
+          "c": "Q1",
+          "p": "flux"
+        },
+        "path": []
+      },
+      {
+        "id": "w6",
+        "a": {
+          "c": "Q2",
+          "p": "ro"
+        },
+        "b": {
+          "c": "R2",
+          "p": "q"
+        },
+        "path": []
+      },
+      {
+        "id": "w7",
+        "a": {
+          "c": "RI2",
+          "p": "c"
+        },
+        "b": {
+          "c": "F2",
+          "p": "a"
+        },
+        "path": []
+      },
+      {
+        "id": "w8",
+        "a": {
+          "c": "RO2",
+          "p": "c"
+        },
+        "b": {
+          "c": "F2",
+          "p": "b"
+        },
+        "path": []
+      },
+      {
+        "id": "w9",
+        "a": {
+          "c": "D2",
+          "p": "c"
+        },
+        "b": {
+          "c": "Q2",
+          "p": "drive"
+        },
+        "path": []
+      },
+      {
+        "id": "w10",
+        "a": {
+          "c": "Z2",
+          "p": "c"
+        },
+        "b": {
+          "c": "Q2",
+          "p": "flux"
+        },
+        "path": []
+      },
+      {
+        "id": "w11",
+        "a": {
+          "c": "Q1",
+          "p": "e"
+        },
+        "b": {
+          "c": "K1",
+          "p": "w"
+        },
+        "path": []
+      },
+      {
+        "id": "w12",
+        "a": {
+          "c": "K1",
+          "p": "e"
+        },
+        "b": {
+          "c": "Q2",
+          "p": "w"
+        },
+        "path": []
+      },
+      {
+        "id": "w13",
+        "a": {
+          "c": "ZK",
+          "p": "c"
+        },
+        "b": {
+          "c": "K1",
+          "p": "flux"
+        },
+        "path": []
+      },
+      {
+        "id": "w14",
+        "a": {
+          "c": "Q1",
+          "p": "s"
+        },
+        "b": {
+          "c": "Q2",
+          "p": "s"
+        },
+        "path": [
+          [
+            1500.0,
+            800.0
+          ],
+          [
+            2900.0,
+            800.0
+          ]
+        ]
+      }
+    ]
+  },
+  "process": {
+    "id": "sansqrit-demo-al",
+    "revision": "1",
+    "name": "Sansqrit demonstration process (aluminium on silicon)",
+    "kind": "synthetic",
+    "notes": [
+      "Demonstration values. No foundry has approved this process, so releases made with it stay at review stage.",
+      "Width, spacing, bridge and edge rules follow the public values tabulated in arXiv:2604.11379 (Q-EDA rule set and CMC white paper comparison).",
+      "Junction resistance spread is the as-fabricated 4.6 % reported in arXiv:2009.00781.",
+      "Critical current density, junction capacitance, loss and noise values are typical assumptions. Replace them with measured data."
+    ],
+    "authorization": null,
+    "stack": {
+      "substrate": "High-resistivity silicon",
+      "substrate_er": 11.9,
+      "substrate_thickness_um": 500.0,
+      "metal": "Aluminium",
+      "metal_thickness_nm": 200.0,
+      "metal_tc_k": 1.2,
+      "metal_lambda0_nm": 50.0,
+      "jj_tc_k": 1.2,
+      "jc_ua_um2": 1.0,
+      "jj_cap_ff_um2": 50.0,
+      "sigma_rn": 0.046,
+      "surface_loss_10um": 1e-6,
+      "substrate_tan_delta": 1e-7,
+      "xqp": 1e-8,
+      "flux_noise_uphi0": 1.5
+    },
+    "rules": {
+      "min_metal_width": 4.0,
+      "min_etch_width": 3.0,
+      "min_jj_width": 0.1,
+      "edge_clearance": 200.0,
+      "bridge_span_min": 50.0,
+      "bridge_span_max": 100.0,
+      "bridge_pad_min": 10.0,
+      "jj_contact_overlap": 2.0,
+      "max_die_width": 26000.0,
+      "max_die_height": 33000.0,
+      "min_bend_radius": 20.0,
+      "max_unbridged_cpw": 1500.0
+    },
+    "wafer": {
+      "diameter_mm": 200.0,
+      "edge_exclusion_mm": 5.0,
+      "street_um": 200.0
+    },
+    "layers": [
+      {
+        "purpose": "base_etch",
+        "name": "M1_ETCH",
+        "layer": 1,
+        "datatype": 0,
+        "polarity": "dark",
+        "mask": true,
+        "color": "#0369A1"
+      },
+      {
+        "purpose": "flux_hole",
+        "name": "M1_HOLES",
+        "layer": 1,
+        "datatype": 1,
+        "polarity": "dark",
+        "mask": true,
+        "color": "#7FA8C4"
+      },
+      {
+        "purpose": "jj_bottom",
+        "name": "JJ_BOTTOM",
+        "layer": 2,
+        "datatype": 0,
+        "polarity": "clear",
+        "mask": true,
+        "color": "#E8472B"
+      },
+      {
+        "purpose": "jj_top",
+        "name": "JJ_TOP",
+        "layer": 3,
+        "datatype": 0,
+        "polarity": "clear",
+        "mask": true,
+        "color": "#B45091"
+      },
+      {
+        "purpose": "bridge_pad",
+        "name": "AB_PAD",
+        "layer": 4,
+        "datatype": 0,
+        "polarity": "clear",
+        "mask": true,
+        "color": "#04867D"
+      },
+      {
+        "purpose": "bridge_span",
+        "name": "AB_SPAN",
+        "layer": 5,
+        "datatype": 0,
+        "polarity": "clear",
+        "mask": true,
+        "color": "#3CB5AB"
+      },
+      {
+        "purpose": "bump_pad",
+        "name": "BUMP",
+        "layer": 6,
+        "datatype": 0,
+        "polarity": "clear",
+        "mask": true,
+        "color": "#7849B8"
+      },
+      {
+        "purpose": "mark",
+        "name": "ALIGN",
+        "layer": 7,
+        "datatype": 0,
+        "polarity": "clear",
+        "mask": true,
+        "color": "#8C6D00"
+      },
+      {
+        "purpose": "die",
+        "name": "DIE",
+        "layer": 10,
+        "datatype": 0,
+        "polarity": "none",
+        "mask": false,
+        "color": "#5F6B7A"
+      },
+      {
+        "purpose": "lvs_cut",
+        "name": "LVS_CUT",
+        "layer": 60,
+        "datatype": 0,
+        "polarity": "none",
+        "mask": false,
+        "color": "#AD4517"
+      },
+      {
+        "purpose": "label",
+        "name": "LABEL",
+        "layer": 61,
+        "datatype": 0,
+        "polarity": "none",
+        "mask": false,
+        "color": "#161616"
+      }
+    ],
+    "steps": [
+      {
+        "name": "Substrate clean",
+        "detail": "Strip native oxide, load to vacuum",
+        "layers": []
+      },
+      {
+        "name": "Alignment marks",
+        "detail": "Lift-off of high-contrast marks for e-beam registration",
+        "layers": [
+          "mark"
+        ]
+      },
+      {
+        "name": "Base metal",
+        "detail": "Deposit 200 nm aluminium",
+        "layers": []
+      },
+      {
+        "name": "Base etch",
+        "detail": "Optical lithography, etch gaps and flux-trapping holes (dark field)",
+        "layers": [
+          "base_etch",
+          "flux_hole"
+        ]
+      },
+      {
+        "name": "Junctions",
+        "detail": "E-beam lithography, evaporate bottom electrode, oxidise, evaporate top electrode, lift off",
+        "layers": [
+          "jj_bottom",
+          "jj_top"
+        ]
+      },
+      {
+        "name": "Airbridges",
+        "detail": "Pattern pads and sacrificial resist, deposit span, release",
+        "layers": [
+          "bridge_pad",
+          "bridge_span"
+        ]
+      },
+      {
+        "name": "Bumps",
+        "detail": "Under-bump metal and indium for vertical connections",
+        "layers": [
+          "bump_pad"
+        ]
+      },
+      {
+        "name": "Test and dice",
+        "detail": "Room-temperature junction resistance, dice on streets",
+        "layers": [
+          "die"
+        ]
+      }
+    ]
+  },
+  "design_sha256": "456bf4acc14b3d495edc9a2a1e1ff2009cbaeaa2f5891b5839265b7ecc3b61c9"
+}

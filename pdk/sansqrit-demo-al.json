@@ -1,0 +1,68 @@
+{
+  "id": "sansqrit-demo-al",
+  "revision": "1",
+  "name": "Sansqrit demonstration process (aluminium on silicon)",
+  "kind": "synthetic",
+  "notes": [
+    "Demonstration values. No foundry has approved this process, so releases made with it stay at review stage.",
+    "Width, spacing, bridge and edge rules follow the public values tabulated in arXiv:2604.11379 (Q-EDA rule set and CMC white paper comparison).",
+    "Junction resistance spread is the as-fabricated 4.6 % reported in arXiv:2009.00781.",
+    "Critical current density, junction capacitance, loss and noise values are typical assumptions. Replace them with measured data."
+  ],
+  "authorization": null,
+  "stack": {
+    "substrate": "High-resistivity silicon",
+    "substrate_er": 11.9,
+    "substrate_thickness_um": 500,
+    "metal": "Aluminium",
+    "metal_thickness_nm": 200,
+    "metal_tc_k": 1.2,
+    "metal_lambda0_nm": 50,
+    "jj_tc_k": 1.2,
+    "jc_ua_um2": 1.0,
+    "jj_cap_ff_um2": 50,
+    "sigma_rn": 0.046,
+    "surface_loss_10um": 1.0e-6,
+    "substrate_tan_delta": 1.0e-7,
+    "xqp": 1.0e-8,
+    "flux_noise_uphi0": 1.5
+  },
+  "rules": {
+    "min_metal_width": 4.0,
+    "min_etch_width": 3.0,
+    "min_jj_width": 0.1,
+    "edge_clearance": 200,
+    "bridge_span_min": 50,
+    "bridge_span_max": 100,
+    "bridge_pad_min": 10,
+    "jj_contact_overlap": 2.0,
+    "max_die_width": 26000,
+    "max_die_height": 33000,
+    "min_bend_radius": 20,
+    "max_unbridged_cpw": 1500
+  },
+  "wafer": { "diameter_mm": 200, "edge_exclusion_mm": 5, "street_um": 200 },
+  "layers": [
+    { "purpose": "base_etch", "name": "M1_ETCH", "layer": 1, "datatype": 0, "polarity": "dark", "mask": true, "color": "#0369A1" },
+    { "purpose": "flux_hole", "name": "M1_HOLES", "layer": 1, "datatype": 1, "polarity": "dark", "mask": true, "color": "#7FA8C4" },
+    { "purpose": "jj_bottom", "name": "JJ_BOTTOM", "layer": 2, "datatype": 0, "polarity": "clear", "mask": true, "color": "#E8472B" },
+    { "purpose": "jj_top", "name": "JJ_TOP", "layer": 3, "datatype": 0, "polarity": "clear", "mask": true, "color": "#B45091" },
+    { "purpose": "bridge_pad", "name": "AB_PAD", "layer": 4, "datatype": 0, "polarity": "clear", "mask": true, "color": "#04867D" },
+    { "purpose": "bridge_span", "name": "AB_SPAN", "layer": 5, "datatype": 0, "polarity": "clear", "mask": true, "color": "#3CB5AB" },
+    { "purpose": "bump_pad", "name": "BUMP", "layer": 6, "datatype": 0, "polarity": "clear", "mask": true, "color": "#7849B8" },
+    { "purpose": "mark", "name": "ALIGN", "layer": 7, "datatype": 0, "polarity": "clear", "mask": true, "color": "#8C6D00" },
+    { "purpose": "die", "name": "DIE", "layer": 10, "datatype": 0, "polarity": "none", "mask": false, "color": "#5F6B7A" },
+    { "purpose": "lvs_cut", "name": "LVS_CUT", "layer": 60, "datatype": 0, "polarity": "none", "mask": false, "color": "#AD4517" },
+    { "purpose": "label", "name": "LABEL", "layer": 61, "datatype": 0, "polarity": "none", "mask": false, "color": "#161616" }
+  ],
+  "steps": [
+    { "name": "Substrate clean", "detail": "Strip native oxide, load to vacuum", "layers": [] },
+    { "name": "Alignment marks", "detail": "Lift-off of high-contrast marks for e-beam registration", "layers": ["mark"] },
+    { "name": "Base metal", "detail": "Deposit 200 nm aluminium", "layers": [] },
+    { "name": "Base etch", "detail": "Optical lithography, etch gaps and flux-trapping holes (dark field)", "layers": ["base_etch", "flux_hole"] },
+    { "name": "Junctions", "detail": "E-beam lithography, evaporate bottom electrode, oxidise, evaporate top electrode, lift off", "layers": ["jj_bottom", "jj_top"] },
+    { "name": "Airbridges", "detail": "Pattern pads and sacrificial resist, deposit span, release", "layers": ["bridge_pad", "bridge_span"] },
+    { "name": "Bumps", "detail": "Under-bump metal and indium for vertical connections", "layers": ["bump_pad"] },
+    { "name": "Test and dice", "detail": "Room-temperature junction resistance, dice on streets", "layers": ["die"] }
+  ]
+}

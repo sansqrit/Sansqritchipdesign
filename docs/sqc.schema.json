@@ -1,0 +1,1822 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "about": {
+      "additionalProperties": false,
+      "properties": {
+        "differences": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "modality": {
+          "type": "string"
+        },
+        "organization": {
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "",
+            "reconstruction",
+            "concept"
+          ]
+        },
+        "published": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "source": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              },
+              "what": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "what",
+              "value",
+              "source"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "year": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [],
+      "type": "object"
+    },
+    "created_with": {
+      "type": "string"
+    },
+    "design": {
+      "additionalProperties": false,
+      "properties": {
+        "components": {
+          "items": {
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "xmon"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "arm_gap": {
+                          "default": 24.0,
+                          "description": "Arm gap (um)",
+                          "maximum": 100.0,
+                          "minimum": 6.0,
+                          "type": "number"
+                        },
+                        "arm_length": {
+                          "default": 150.0,
+                          "description": "Arm length (um)",
+                          "maximum": 500.0,
+                          "minimum": 60.0,
+                          "type": "number"
+                        },
+                        "arm_width": {
+                          "default": 24.0,
+                          "description": "Arm width (um)",
+                          "maximum": 100.0,
+                          "minimum": 6.0,
+                          "type": "number"
+                        },
+                        "asymmetry": {
+                          "default": 0.1,
+                          "description": "SQUID asymmetry",
+                          "maximum": 0.9,
+                          "minimum": 0.0,
+                          "type": "number"
+                        },
+                        "claw_length": {
+                          "default": 10.0,
+                          "description": "Coupler claw length (um)",
+                          "maximum": 300.0,
+                          "minimum": 0.0,
+                          "type": "number"
+                        },
+                        "claw_spacing": {
+                          "default": 12.0,
+                          "description": "Coupler claw spacing (um)",
+                          "maximum": 50.0,
+                          "minimum": 3.0,
+                          "type": "number"
+                        },
+                        "drive_distance": {
+                          "default": 70.0,
+                          "description": "Drive line distance (um)",
+                          "maximum": 300.0,
+                          "minimum": 5.0,
+                          "type": "number"
+                        },
+                        "f01_ghz": {
+                          "default": 5.0,
+                          "description": "Target f01 (GHz)",
+                          "maximum": 9.0,
+                          "minimum": 2.0,
+                          "type": "number"
+                        },
+                        "readout_length": {
+                          "default": 30.0,
+                          "description": "Readout pad length (um)",
+                          "maximum": 300.0,
+                          "minimum": 15.0,
+                          "type": "number"
+                        },
+                        "readout_spacing": {
+                          "default": 16.0,
+                          "description": "Readout pad spacing (um)",
+                          "maximum": 50.0,
+                          "minimum": 3.0,
+                          "type": "number"
+                        },
+                        "tunable": {
+                          "default": 0.0,
+                          "description": "Flux tunable",
+                          "maximum": 1.0,
+                          "minimum": 0.0,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "pocket"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "coupler_spacing": {
+                          "default": 15.0,
+                          "description": "Coupling pad spacing (um)",
+                          "maximum": 100.0,
+                          "minimum": 3.0,
+                          "type": "number"
+                        },
+                        "coupler_width": {
+                          "default": 100.0,
+                          "description": "Coupling pad width (um)",
+                          "maximum": 400.0,
+                          "minimum": 20.0,
+                          "type": "number"
+                        },
+                        "drive_distance": {
+                          "default": 15.0,
+                          "description": "Drive line distance (um)",
+                          "maximum": 300.0,
+                          "minimum": 5.0,
+                          "type": "number"
+                        },
+                        "f01_ghz": {
+                          "default": 5.0,
+                          "description": "Target f01 (GHz)",
+                          "maximum": 9.0,
+                          "minimum": 2.0,
+                          "type": "number"
+                        },
+                        "pad_gap": {
+                          "default": 30.0,
+                          "description": "Gap between pads (um)",
+                          "maximum": 200.0,
+                          "minimum": 15.0,
+                          "type": "number"
+                        },
+                        "pad_height": {
+                          "default": 90.0,
+                          "description": "Pad height (um)",
+                          "maximum": 400.0,
+                          "minimum": 20.0,
+                          "type": "number"
+                        },
+                        "pad_width": {
+                          "default": 400.0,
+                          "description": "Pad width (um)",
+                          "maximum": 1000.0,
+                          "minimum": 100.0,
+                          "type": "number"
+                        },
+                        "pocket_margin": {
+                          "default": 80.0,
+                          "description": "Pocket margin (um)",
+                          "maximum": 400.0,
+                          "minimum": 30.0,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "resonator"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "coupler_length": {
+                          "default": 420.0,
+                          "description": "Feedline coupler length (um)",
+                          "maximum": 1500.0,
+                          "minimum": 60.0,
+                          "type": "number"
+                        },
+                        "coupler_web": {
+                          "default": 5.0,
+                          "description": "Ground strip to feedline (um)",
+                          "maximum": 100.0,
+                          "minimum": 4.0,
+                          "type": "number"
+                        },
+                        "f_ghz": {
+                          "default": 7.0,
+                          "description": "Target frequency (GHz)",
+                          "maximum": 12.0,
+                          "minimum": 3.0,
+                          "type": "number"
+                        },
+                        "pitch": {
+                          "default": 64.0,
+                          "description": "Meander pitch (um)",
+                          "maximum": 300.0,
+                          "minimum": 40.0,
+                          "type": "number"
+                        },
+                        "width": {
+                          "default": 560.0,
+                          "description": "Meander width (um)",
+                          "maximum": 3000.0,
+                          "minimum": 200.0,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "feedline"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "length": {
+                          "default": 2000.0,
+                          "description": "Length (um)",
+                          "maximum": 100000.0,
+                          "minimum": 100.0,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "launchpad"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "pad": {
+                          "default": 160.0,
+                          "description": "Pad size (um)",
+                          "maximum": 500.0,
+                          "minimum": 60.0,
+                          "type": "number"
+                        },
+                        "taper": {
+                          "default": 160.0,
+                          "description": "Taper length (um)",
+                          "maximum": 1000.0,
+                          "minimum": 20.0,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "bump"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "gap": {
+                          "default": 30.0,
+                          "description": "Pad gap (um)",
+                          "maximum": 200.0,
+                          "minimum": 6.0,
+                          "type": "number"
+                        },
+                        "pad": {
+                          "default": 60.0,
+                          "description": "Pad size (um)",
+                          "maximum": 300.0,
+                          "minimum": 30.0,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "jj_test"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "count": {
+                          "default": 5.0,
+                          "description": "Junctions",
+                          "maximum": 20.0,
+                          "minimum": 1.0,
+                          "type": "number"
+                        },
+                        "pad": {
+                          "default": 100.0,
+                          "description": "Pad size (um)",
+                          "maximum": 300.0,
+                          "minimum": 40.0,
+                          "type": "number"
+                        },
+                        "width_nm": {
+                          "default": 170.0,
+                          "description": "Nominal junction side (nm)",
+                          "maximum": 2000.0,
+                          "minimum": 50.0,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "mark"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "line": {
+                          "default": 10.0,
+                          "description": "Line width (um)",
+                          "maximum": 50.0,
+                          "minimum": 2.0,
+                          "type": "number"
+                        },
+                        "size": {
+                          "default": 100.0,
+                          "description": "Size (um)",
+                          "maximum": 500.0,
+                          "minimum": 20.0,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "coupler"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "arm_gap": {
+                          "default": 24.0,
+                          "description": "Arm gap (um)",
+                          "maximum": 100.0,
+                          "minimum": 6.0,
+                          "type": "number"
+                        },
+                        "arm_length": {
+                          "default": 150.0,
+                          "description": "Arm length (um)",
+                          "maximum": 500.0,
+                          "minimum": 60.0,
+                          "type": "number"
+                        },
+                        "arm_width": {
+                          "default": 24.0,
+                          "description": "Arm width (um)",
+                          "maximum": 100.0,
+                          "minimum": 6.0,
+                          "type": "number"
+                        },
+                        "asymmetry": {
+                          "default": 0.1,
+                          "description": "SQUID asymmetry",
+                          "maximum": 0.9,
+                          "minimum": 0.0,
+                          "type": "number"
+                        },
+                        "claw_length": {
+                          "default": 50.0,
+                          "description": "Coupler claw length (um)",
+                          "maximum": 300.0,
+                          "minimum": 0.0,
+                          "type": "number"
+                        },
+                        "claw_spacing": {
+                          "default": 6.0,
+                          "description": "Coupler claw spacing (um)",
+                          "maximum": 50.0,
+                          "minimum": 3.0,
+                          "type": "number"
+                        },
+                        "f01_ghz": {
+                          "default": 7.0,
+                          "description": "Highest frequency (GHz)",
+                          "maximum": 12.0,
+                          "minimum": 3.0,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "fluxonium"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "array": {
+                          "default": 100.0,
+                          "description": "Junctions in the array",
+                          "maximum": 200.0,
+                          "minimum": 40.0,
+                          "type": "number"
+                        },
+                        "coupler_spacing": {
+                          "default": 15.0,
+                          "description": "Coupling pad spacing (um)",
+                          "maximum": 100.0,
+                          "minimum": 3.0,
+                          "type": "number"
+                        },
+                        "coupler_width": {
+                          "default": 70.0,
+                          "description": "Coupling pad width (um)",
+                          "maximum": 400.0,
+                          "minimum": 20.0,
+                          "type": "number"
+                        },
+                        "drive_distance": {
+                          "default": 15.0,
+                          "description": "Drive line distance (um)",
+                          "maximum": 300.0,
+                          "minimum": 5.0,
+                          "type": "number"
+                        },
+                        "ej_ghz": {
+                          "default": 5.5,
+                          "description": "EJ of the small junction (GHz)",
+                          "maximum": 20.0,
+                          "minimum": 1.0,
+                          "type": "number"
+                        },
+                        "el_ghz": {
+                          "default": 0.8,
+                          "description": "EL of the array (GHz)",
+                          "maximum": 3.0,
+                          "minimum": 0.1,
+                          "type": "number"
+                        },
+                        "pad_gap": {
+                          "default": 40.0,
+                          "description": "Gap between pads (um)",
+                          "maximum": 200.0,
+                          "minimum": 25.0,
+                          "type": "number"
+                        },
+                        "pad_height": {
+                          "default": 60.0,
+                          "description": "Pad height (um)",
+                          "maximum": 400.0,
+                          "minimum": 20.0,
+                          "type": "number"
+                        },
+                        "pad_width": {
+                          "default": 220.0,
+                          "description": "Pad width (um)",
+                          "maximum": 1000.0,
+                          "minimum": 100.0,
+                          "type": "number"
+                        },
+                        "pocket_margin": {
+                          "default": 80.0,
+                          "description": "Pocket margin (um)",
+                          "maximum": 400.0,
+                          "minimum": 30.0,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "cat_qubit"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "ats_ic_na": {
+                          "default": 100.0,
+                          "description": "Junction critical current (nA)",
+                          "maximum": 2000.0,
+                          "minimum": 20.0,
+                          "type": "number"
+                        },
+                        "f_ghz": {
+                          "default": 5.5,
+                          "description": "Storage frequency (GHz)",
+                          "maximum": 9.0,
+                          "minimum": 3.0,
+                          "type": "number"
+                        },
+                        "kappa2_khz": {
+                          "default": 300.0,
+                          "description": "Two-photon loss rate (kHz)",
+                          "maximum": 5000.0,
+                          "minimum": 1.0,
+                          "type": "number"
+                        },
+                        "photons": {
+                          "default": 6.0,
+                          "description": "Mean photons",
+                          "maximum": 20.0,
+                          "minimum": 1.0,
+                          "type": "number"
+                        },
+                        "size_um": {
+                          "default": 300.0,
+                          "description": "Island width (um)",
+                          "maximum": 1000.0,
+                          "minimum": 180.0,
+                          "type": "number"
+                        },
+                        "t1_us": {
+                          "default": 60.0,
+                          "description": "Storage lifetime (us)",
+                          "maximum": 2000.0,
+                          "minimum": 1.0,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "spin_array"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "dots": {
+                          "default": 6.0,
+                          "description": "Dots",
+                          "maximum": 12.0,
+                          "minimum": 1.0,
+                          "type": "number"
+                        },
+                        "drive_mv": {
+                          "default": 3.0,
+                          "description": "Drive amplitude (mV)",
+                          "maximum": 20.0,
+                          "minimum": 0.1,
+                          "type": "number"
+                        },
+                        "exchange_mhz": {
+                          "default": 5.0,
+                          "description": "Exchange when on (MHz)",
+                          "maximum": 100.0,
+                          "minimum": 0.1,
+                          "type": "number"
+                        },
+                        "gradient_mt_nm": {
+                          "default": 1.0,
+                          "description": "Magnet gradient (mT/nm)",
+                          "maximum": 3.0,
+                          "minimum": 0.0,
+                          "type": "number"
+                        },
+                        "pitch_nm": {
+                          "default": 90.0,
+                          "description": "Dot pitch (nm)",
+                          "maximum": 200.0,
+                          "minimum": 60.0,
+                          "type": "number"
+                        },
+                        "si29_ppm": {
+                          "default": 800.0,
+                          "description": "Residual silicon-29 (ppm)",
+                          "maximum": 46700.0,
+                          "minimum": 1.0,
+                          "type": "number"
+                        },
+                        "valley_uev": {
+                          "default": 200.0,
+                          "description": "Valley splitting (ueV)",
+                          "maximum": 1000.0,
+                          "minimum": 10.0,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "donor"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "donors": {
+                          "default": 2.0,
+                          "description": "Donors",
+                          "maximum": 4.0,
+                          "minimum": 1.0,
+                          "type": "number"
+                        },
+                        "gate_us": {
+                          "default": 12.0,
+                          "description": "Nuclear gate time (us)",
+                          "maximum": 200.0,
+                          "minimum": 1.0,
+                          "type": "number"
+                        },
+                        "pitch_nm": {
+                          "default": 25.0,
+                          "description": "Donor spacing (nm)",
+                          "maximum": 100.0,
+                          "minimum": 21.0,
+                          "type": "number"
+                        },
+                        "si29_ppm": {
+                          "default": 730.0,
+                          "description": "Residual silicon-29 (ppm)",
+                          "maximum": 46700.0,
+                          "minimum": 1.0,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "tetron"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "dcq_ff": {
+                          "default": 1.0,
+                          "description": "Capacitance signal (fF)",
+                          "maximum": 5.0,
+                          "minimum": 0.05,
+                          "type": "number"
+                        },
+                        "gap_uev": {
+                          "default": 25.0,
+                          "description": "Topological gap (ueV)",
+                          "maximum": 200.0,
+                          "minimum": 5.0,
+                          "type": "number"
+                        },
+                        "wire_um": {
+                          "default": 3.0,
+                          "description": "Topological segment (um)",
+                          "maximum": 10.0,
+                          "minimum": 1.0,
+                          "type": "number"
+                        },
+                        "xi_um": {
+                          "default": 0.5,
+                          "description": "Coherence length (um)",
+                          "maximum": 3.0,
+                          "minimum": 0.05,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "ion_trap"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "gate_us": {
+                          "default": 70.0,
+                          "description": "Two-qubit gate time (us)",
+                          "maximum": 1000.0,
+                          "minimum": 1.0,
+                          "type": "number"
+                        },
+                        "ion_height_um": {
+                          "default": 70.0,
+                          "description": "Ion height (um)",
+                          "maximum": 200.0,
+                          "minimum": 30.0,
+                          "type": "number"
+                        },
+                        "ions": {
+                          "default": 2.0,
+                          "description": "Qubits per zone",
+                          "maximum": 4.0,
+                          "minimum": 1.0,
+                          "type": "number"
+                        },
+                        "mass_u": {
+                          "default": 137.0,
+                          "description": "Ion mass (u)",
+                          "maximum": 226.0,
+                          "minimum": 9.0,
+                          "type": "number"
+                        },
+                        "qubit_ghz": {
+                          "default": 8.038,
+                          "description": "Qubit frequency (GHz)",
+                          "maximum": 50.0,
+                          "minimum": 0.1,
+                          "type": "number"
+                        },
+                        "rf_mhz": {
+                          "default": 45.0,
+                          "description": "RF frequency (MHz)",
+                          "maximum": 200.0,
+                          "minimum": 5.0,
+                          "type": "number"
+                        },
+                        "rf_v": {
+                          "default": 150.0,
+                          "description": "RF amplitude (V)",
+                          "maximum": 1000.0,
+                          "minimum": 5.0,
+                          "type": "number"
+                        },
+                        "slot": {
+                          "default": 0.0,
+                          "description": "Slot for laser light",
+                          "maximum": 1.0,
+                          "minimum": 0.0,
+                          "type": "number"
+                        },
+                        "zones": {
+                          "default": 4.0,
+                          "description": "Zones",
+                          "maximum": 64.0,
+                          "minimum": 1.0,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "atom_array"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "atom_uk": {
+                          "default": 10.0,
+                          "description": "Atom temperature (uK)",
+                          "maximum": 200.0,
+                          "minimum": 0.1,
+                          "type": "number"
+                        },
+                        "c6_ghz_um6": {
+                          "default": 862.7,
+                          "description": "C6 / h (GHz um^6)",
+                          "maximum": 100000.0,
+                          "minimum": 1.0,
+                          "type": "number"
+                        },
+                        "columns": {
+                          "default": 8.0,
+                          "description": "Columns",
+                          "maximum": 80.0,
+                          "minimum": 1.0,
+                          "type": "number"
+                        },
+                        "rabi_mhz": {
+                          "default": 2.5,
+                          "description": "Rydberg Rabi frequency (MHz)",
+                          "maximum": 20.0,
+                          "minimum": 0.1,
+                          "type": "number"
+                        },
+                        "rows": {
+                          "default": 8.0,
+                          "description": "Rows",
+                          "maximum": 80.0,
+                          "minimum": 1.0,
+                          "type": "number"
+                        },
+                        "spacing_um": {
+                          "default": 5.0,
+                          "description": "Atom spacing (um)",
+                          "maximum": 20.0,
+                          "minimum": 2.0,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "color_center"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "c13_pct": {
+                          "default": 1.1,
+                          "description": "Carbon-13 (%)",
+                          "maximum": 1.1,
+                          "minimum": 0.001,
+                          "type": "number"
+                        },
+                        "collection": {
+                          "default": 0.1,
+                          "description": "Light collected",
+                          "maximum": 0.9,
+                          "minimum": 0.0001,
+                          "type": "number"
+                        },
+                        "nuclei": {
+                          "default": 4.0,
+                          "description": "Nuclear memory spins",
+                          "maximum": 10.0,
+                          "minimum": 0.0,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "photon_source"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "background": {
+                          "default": 0.02,
+                          "description": "Background light",
+                          "maximum": 0.5,
+                          "minimum": 0.0,
+                          "type": "number"
+                        },
+                        "coupling": {
+                          "default": 0.7,
+                          "description": "Light into the guide",
+                          "maximum": 0.99,
+                          "minimum": 0.01,
+                          "type": "number"
+                        },
+                        "lifetime_ns": {
+                          "default": 1.0,
+                          "description": "Emitter lifetime (ns)",
+                          "maximum": 10.0,
+                          "minimum": 0.1,
+                          "type": "number"
+                        },
+                        "purcell": {
+                          "default": 5.0,
+                          "description": "Purcell factor",
+                          "maximum": 50.0,
+                          "minimum": 1.0,
+                          "type": "number"
+                        },
+                        "rate_mhz": {
+                          "default": 100.0,
+                          "description": "Pulse rate (MHz)",
+                          "maximum": 2000.0,
+                          "minimum": 0.1,
+                          "type": "number"
+                        },
+                        "splitting_uev": {
+                          "default": 3.0,
+                          "description": "Fine structure splitting (ueV)",
+                          "maximum": 50.0,
+                          "minimum": 0.0,
+                          "type": "number"
+                        },
+                        "wavelength_nm": {
+                          "default": 1550.0,
+                          "description": "Wavelength (nm)",
+                          "maximum": 1700.0,
+                          "minimum": 600.0,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "pair_source"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "loss_db_m": {
+                          "default": 10.0,
+                          "description": "Guide loss (dB/m)",
+                          "maximum": 1000.0,
+                          "minimum": 0.1,
+                          "type": "number"
+                        },
+                        "pump_mw": {
+                          "default": 1.0,
+                          "description": "Pump power (mW)",
+                          "maximum": 100.0,
+                          "minimum": 0.001,
+                          "type": "number"
+                        },
+                        "radius_um": {
+                          "default": 60.0,
+                          "description": "Ring radius (um)",
+                          "maximum": 500.0,
+                          "minimum": 20.0,
+                          "type": "number"
+                        },
+                        "wavelength_nm": {
+                          "default": 1550.0,
+                          "description": "Wavelength (nm)",
+                          "maximum": 1700.0,
+                          "minimum": 600.0,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "mzi"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "arm_um": {
+                          "default": 200.0,
+                          "description": "Phase shifter length (um)",
+                          "maximum": 2000.0,
+                          "minimum": 50.0,
+                          "type": "number"
+                        },
+                        "electro_optic": {
+                          "default": 0.0,
+                          "description": "Electro-optic shifter",
+                          "maximum": 1.0,
+                          "minimum": 0.0,
+                          "type": "number"
+                        },
+                        "loss_db_m": {
+                          "default": 10.0,
+                          "description": "Guide loss (dB/m)",
+                          "maximum": 1000.0,
+                          "minimum": 0.1,
+                          "type": "number"
+                        },
+                        "p_pi_mw": {
+                          "default": 20.0,
+                          "description": "Heater power for half a wave (mW)",
+                          "maximum": 200.0,
+                          "minimum": 0.01,
+                          "type": "number"
+                        },
+                        "phase_deg": {
+                          "default": 90.0,
+                          "description": "Phase setting (deg)",
+                          "maximum": 360.0,
+                          "minimum": 0.0,
+                          "type": "number"
+                        },
+                        "split_error": {
+                          "default": 0.01,
+                          "description": "Coupler error",
+                          "maximum": 0.2,
+                          "minimum": 0.0,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "snspd"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "absorption_db_um": {
+                          "default": 0.4,
+                          "description": "Absorption (dB/um)",
+                          "maximum": 2.0,
+                          "minimum": 0.01,
+                          "type": "number"
+                        },
+                        "bias": {
+                          "default": 0.9,
+                          "description": "Bias / switching current",
+                          "maximum": 0.99,
+                          "minimum": 0.3,
+                          "type": "number"
+                        },
+                        "length_um": {
+                          "default": 60.0,
+                          "description": "Wire length on the guide (um)",
+                          "maximum": 200.0,
+                          "minimum": 20.0,
+                          "type": "number"
+                        },
+                        "tc_k": {
+                          "default": 10.0,
+                          "description": "Film critical temperature (K)",
+                          "maximum": 16.0,
+                          "minimum": 2.0,
+                          "type": "number"
+                        },
+                        "width_nm": {
+                          "default": 80.0,
+                          "description": "Wire width (nm)",
+                          "maximum": 200.0,
+                          "minimum": 60.0,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "grating"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "loss_db": {
+                          "default": 2.0,
+                          "description": "Coupling loss (dB)",
+                          "maximum": 10.0,
+                          "minimum": 0.05,
+                          "type": "number"
+                        },
+                        "wavelength_nm": {
+                          "default": 1550.0,
+                          "description": "Wavelength (nm)",
+                          "maximum": 1700.0,
+                          "minimum": 600.0,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "transducer"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "c_em": {
+                          "default": 1.0,
+                          "description": "Electromechanical cooperativity",
+                          "maximum": 100.0,
+                          "minimum": 0.0001,
+                          "type": "number"
+                        },
+                        "c_om": {
+                          "default": 0.1,
+                          "description": "Optomechanical cooperativity",
+                          "maximum": 100.0,
+                          "minimum": 0.0001,
+                          "type": "number"
+                        },
+                        "extraction": {
+                          "default": 0.5,
+                          "description": "Port efficiency",
+                          "maximum": 1.0,
+                          "minimum": 0.001,
+                          "type": "number"
+                        },
+                        "mech_ghz": {
+                          "default": 5.0,
+                          "description": "Mechanical frequency (GHz)",
+                          "maximum": 12.0,
+                          "minimum": 1.0,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "control_cpu"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "cap_pf": {
+                          "default": 40.0,
+                          "description": "Switched capacitance per core (pF)",
+                          "maximum": 1000.0,
+                          "minimum": 1.0,
+                          "type": "number"
+                        },
+                        "clock_mhz": {
+                          "default": 200.0,
+                          "description": "Clock (MHz)",
+                          "maximum": 2000.0,
+                          "minimum": 1.0,
+                          "type": "number"
+                        },
+                        "cores": {
+                          "default": 1.0,
+                          "description": "Cores",
+                          "maximum": 64.0,
+                          "minimum": 1.0,
+                          "type": "number"
+                        },
+                        "leak_uw": {
+                          "default": 50.0,
+                          "description": "Leakage at room temperature (uW)",
+                          "maximum": 100000.0,
+                          "minimum": 0.0,
+                          "type": "number"
+                        },
+                        "side_um": {
+                          "default": 1500.0,
+                          "description": "Chiplet side (um)",
+                          "maximum": 10000.0,
+                          "minimum": 600.0,
+                          "type": "number"
+                        },
+                        "supply_v": {
+                          "default": 0.6,
+                          "description": "Supply voltage (V)",
+                          "maximum": 1.2,
+                          "minimum": 0.3,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "pulse_driver"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "bits": {
+                          "default": 12.0,
+                          "description": "Resolution (bit)",
+                          "maximum": 16.0,
+                          "minimum": 4.0,
+                          "type": "number"
+                        },
+                        "jitter_fs": {
+                          "default": 100.0,
+                          "description": "Clock jitter (fs)",
+                          "maximum": 10000.0,
+                          "minimum": 1.0,
+                          "type": "number"
+                        },
+                        "power_mw": {
+                          "default": 4.0,
+                          "description": "Power per output (mW)",
+                          "maximum": 500.0,
+                          "minimum": 0.001,
+                          "type": "number"
+                        },
+                        "rate_gsps": {
+                          "default": 2.0,
+                          "description": "Sample rate (GS/s)",
+                          "maximum": 20.0,
+                          "minimum": 0.1,
+                          "type": "number"
+                        },
+                        "side_um": {
+                          "default": 1200.0,
+                          "description": "Chiplet side (um)",
+                          "maximum": 10000.0,
+                          "minimum": 600.0,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "digitizer"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "bits": {
+                          "default": 8.0,
+                          "description": "Resolution (bit)",
+                          "maximum": 14.0,
+                          "minimum": 1.0,
+                          "type": "number"
+                        },
+                        "noise_k": {
+                          "default": 4.0,
+                          "description": "Noise temperature (K)",
+                          "maximum": 300.0,
+                          "minimum": 0.05,
+                          "type": "number"
+                        },
+                        "power_mw": {
+                          "default": 10.0,
+                          "description": "Power (mW)",
+                          "maximum": 1000.0,
+                          "minimum": 0.001,
+                          "type": "number"
+                        },
+                        "rate_gsps": {
+                          "default": 1.0,
+                          "description": "Sample rate (GS/s)",
+                          "maximum": 20.0,
+                          "minimum": 0.1,
+                          "type": "number"
+                        },
+                        "side_um": {
+                          "default": 1200.0,
+                          "description": "Chiplet side (um)",
+                          "maximum": 10000.0,
+                          "minimum": 600.0,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            ],
+            "properties": {
+              "id": {
+                "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "xmon",
+                  "pocket",
+                  "resonator",
+                  "feedline",
+                  "launchpad",
+                  "bump",
+                  "jj_test",
+                  "mark",
+                  "coupler",
+                  "fluxonium",
+                  "cat_qubit",
+                  "spin_array",
+                  "donor",
+                  "tetron",
+                  "ion_trap",
+                  "atom_array",
+                  "color_center",
+                  "photon_source",
+                  "pair_source",
+                  "mzi",
+                  "snspd",
+                  "grating",
+                  "transducer",
+                  "control_cpu",
+                  "pulse_driver",
+                  "digitizer"
+                ]
+              },
+              "params": {
+                "type": "object"
+              },
+              "rot": {
+                "description": "degrees counterclockwise",
+                "enum": [
+                  0,
+                  90,
+                  180,
+                  270
+                ]
+              },
+              "x": {
+                "description": "um, origin at the lower left corner of the die",
+                "maximum": 1000000.0,
+                "minimum": -1000000.0,
+                "type": "number"
+              },
+              "y": {
+                "description": "um, upwards",
+                "maximum": 1000000.0,
+                "minimum": -1000000.0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "x",
+              "y"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "die": {
+          "additionalProperties": false,
+          "properties": {
+            "height": {
+              "description": "um",
+              "maximum": 300000.0,
+              "minimum": 1000.0,
+              "type": "number"
+            },
+            "width": {
+              "description": "um",
+              "maximum": 300000.0,
+              "minimum": 1000.0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "width",
+            "height"
+          ],
+          "type": "object"
+        },
+        "name": {
+          "type": "string"
+        },
+        "operating": {
+          "additionalProperties": false,
+          "properties": {
+            "magnetic_field_t": {
+              "description": "tesla",
+              "maximum": 15.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            "stage_temperature_k": {
+              "description": "kelvin; at most 1 for superconducting_transmon",
+              "maximum": 400.0,
+              "minimum": 0.001,
+              "type": "number"
+            }
+          },
+          "required": [
+            "stage_temperature_k"
+          ],
+          "type": "object"
+        },
+        "options": {
+          "additionalProperties": false,
+          "properties": {
+            "bend_radius": {
+              "description": "um",
+              "maximum": 1000.0,
+              "minimum": 5.0,
+              "type": "number"
+            },
+            "corner_marks": {
+              "type": "boolean"
+            },
+            "cpw_gap": {
+              "description": "um",
+              "maximum": 100.0,
+              "minimum": 1.0,
+              "type": "number"
+            },
+            "cpw_width": {
+              "description": "um",
+              "maximum": 100.0,
+              "minimum": 1.0,
+              "type": "number"
+            },
+            "flux_holes": {
+              "type": "boolean"
+            },
+            "ground_bridges": {
+              "type": "boolean"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "process": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "revision": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "revision"
+          ],
+          "type": "object"
+        },
+        "project_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "type": "string"
+        },
+        "schema_version": {
+          "pattern": "^1\\.",
+          "type": "string"
+        },
+        "system": {
+          "additionalProperties": false,
+          "properties": {
+            "gate_error": {
+              "description": "of a two-qubit gate",
+              "maximum": 0.5,
+              "minimum": 1e-7,
+              "type": "number"
+            },
+            "logical_error": {
+              "description": "per logical qubit and round",
+              "maximum": 0.5,
+              "minimum": 1e-30,
+              "type": "number"
+            },
+            "physical_qubits": {
+              "maximum": 100000000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "wiring": {
+              "enum": [
+                "direct",
+                "multiplexed",
+                "cryo_cmos"
+              ]
+            }
+          },
+          "required": [
+            "physical_qubits",
+            "wiring",
+            "gate_error",
+            "logical_error"
+          ],
+          "type": "object"
+        },
+        "technology": {
+          "description": "hybrid allows every component",
+          "enum": [
+            "superconducting_transmon",
+            "hybrid"
+          ]
+        },
+        "wires": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "a": {
+                "additionalProperties": false,
+                "properties": {
+                  "c": {
+                    "description": "component id",
+                    "type": "string"
+                  },
+                  "p": {
+                    "description": "pin name, see COMPONENTS.md",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "c",
+                  "p"
+                ],
+                "type": "object"
+              },
+              "b": {
+                "additionalProperties": false,
+                "properties": {
+                  "c": {
+                    "description": "component id",
+                    "type": "string"
+                  },
+                  "p": {
+                    "description": "pin name, see COMPONENTS.md",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "c",
+                  "p"
+                ],
+                "type": "object"
+              },
+              "id": {
+                "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                "type": "string"
+              },
+              "path": {
+                "description": "waypoints in um; leave out for automatic routing",
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "id",
+              "a",
+              "b"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "project_id",
+        "name",
+        "technology",
+        "process",
+        "operating",
+        "die"
+      ],
+      "type": "object"
+    },
+    "design_sha256": {
+      "description": "leave it out when you write or edit a file by hand",
+      "type": "string"
+    },
+    "format": {
+      "const": "sansqrit-chip"
+    },
+    "process": {
+      "description": "complete process file; leave it out to use a bundled one",
+      "type": "object"
+    },
+    "sqc_version": {
+      "pattern": "^1\\.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "format",
+    "sqc_version",
+    "design"
+  ],
+  "title": "Sansqrit chip file (.sqc)",
+  "type": "object"
+}

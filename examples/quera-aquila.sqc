@@ -1,0 +1,458 @@
+{
+  "format": "sansqrit-chip",
+  "sqc_version": "1.0",
+  "created_with": "sansqrit-chip 0.1.0",
+  "about": {
+    "summary": "256 rubidium atoms held by laser beams. The atoms can be placed in any pattern.",
+    "organization": "QuEra",
+    "year": 2022,
+    "modality": "atom",
+    "origin": "reconstruction",
+    "published": [
+      {
+        "what": "Atoms",
+        "value": "256, at least 4 um apart",
+        "source": "https://arxiv.org/abs/2306.11727"
+      },
+      {
+        "what": "Rabi frequency",
+        "value": "2.5 MHz",
+        "source": "https://arxiv.org/abs/2306.11727"
+      },
+      {
+        "what": "C6 / h",
+        "value": "862.69 GHz um^6",
+        "source": "https://arxiv.org/abs/2306.11727"
+      }
+    ],
+    "differences": [
+      "The atoms need lasers, optics and a vacuum cell. The chip here is only a window with a matching trap pattern."
+    ]
+  },
+  "design": {
+    "schema_version": "1.0.0",
+    "project_id": "quera-aquila",
+    "name": "QuEra Aquila",
+    "technology": "hybrid",
+    "process": {
+      "id": "sansqrit-demo-hybrid",
+      "revision": "1"
+    },
+    "operating": {
+      "stage_temperature_k": 295.0,
+      "magnetic_field_t": 0.0008
+    },
+    "die": {
+      "width": 5000.0,
+      "height": 5000.0
+    },
+    "options": {
+      "ground_bridges": true,
+      "flux_holes": true,
+      "corner_marks": true,
+      "cpw_width": 10.0,
+      "cpw_gap": 6.0,
+      "bend_radius": 40.0
+    },
+    "components": [
+      {
+        "id": "A1",
+        "kind": "atom_array",
+        "x": 2500.0,
+        "y": 2500.0,
+        "rot": 0,
+        "params": {
+          "columns": 16.0,
+          "rows": 16.0
+        }
+      }
+    ],
+    "wires": []
+  },
+  "process": {
+    "id": "sansqrit-demo-hybrid",
+    "revision": "1",
+    "name": "Sansqrit demonstration process for hybrid chips",
+    "kind": "synthetic",
+    "notes": [
+      "Demonstration values. No foundry has approved this process, so releases made with it stay at review stage.",
+      "It collects the layers of many technologies on one die so that hybrid ideas can be drawn, checked and compared. No single production line offers all of them today.",
+      "A niobium titanium nitride film (critical temperature 13 K) replaces aluminium in the wiring because it survives the magnetic fields that spin qubits need. Junctions stay aluminium.",
+      "Gate, waveguide and nanowire rules are typical published dimensions, not a foundry's rules."
+    ],
+    "authorization": null,
+    "stack": {
+      "substrate": "High-resistivity silicon",
+      "substrate_er": 11.9,
+      "substrate_thickness_um": 500.0,
+      "metal": "Niobium titanium nitride",
+      "metal_thickness_nm": 200.0,
+      "metal_tc_k": 13.0,
+      "metal_lambda0_nm": 275.0,
+      "jj_tc_k": 1.2,
+      "jc_ua_um2": 1.0,
+      "jj_cap_ff_um2": 50.0,
+      "sigma_rn": 0.046,
+      "surface_loss_10um": 1e-6,
+      "substrate_tan_delta": 1e-7,
+      "xqp": 1e-8,
+      "flux_noise_uphi0": 1.5
+    },
+    "rules": {
+      "min_metal_width": 4.0,
+      "min_etch_width": 3.0,
+      "min_jj_width": 0.1,
+      "edge_clearance": 200.0,
+      "bridge_span_min": 50.0,
+      "bridge_span_max": 100.0,
+      "bridge_pad_min": 10.0,
+      "jj_contact_overlap": 2.0,
+      "max_die_width": 26000.0,
+      "max_die_height": 33000.0,
+      "min_bend_radius": 20.0,
+      "max_unbridged_cpw": 1500.0
+    },
+    "wafer": {
+      "diameter_mm": 200.0,
+      "edge_exclusion_mm": 5.0,
+      "street_um": 200.0
+    },
+    "layers": [
+      {
+        "purpose": "base_etch",
+        "name": "M1_ETCH",
+        "layer": 1,
+        "datatype": 0,
+        "polarity": "dark",
+        "mask": true,
+        "color": "#0369A1"
+      },
+      {
+        "purpose": "flux_hole",
+        "name": "M1_HOLES",
+        "layer": 1,
+        "datatype": 1,
+        "polarity": "dark",
+        "mask": true,
+        "color": "#7FA8C4"
+      },
+      {
+        "purpose": "jj_bottom",
+        "name": "JJ_BOTTOM",
+        "layer": 2,
+        "datatype": 0,
+        "polarity": "clear",
+        "mask": true,
+        "color": "#E8472B"
+      },
+      {
+        "purpose": "jj_top",
+        "name": "JJ_TOP",
+        "layer": 3,
+        "datatype": 0,
+        "polarity": "clear",
+        "mask": true,
+        "color": "#B45091"
+      },
+      {
+        "purpose": "bridge_pad",
+        "name": "AB_PAD",
+        "layer": 4,
+        "datatype": 0,
+        "polarity": "clear",
+        "mask": true,
+        "color": "#04867D"
+      },
+      {
+        "purpose": "bridge_span",
+        "name": "AB_SPAN",
+        "layer": 5,
+        "datatype": 0,
+        "polarity": "clear",
+        "mask": true,
+        "color": "#3CB5AB"
+      },
+      {
+        "purpose": "bump_pad",
+        "name": "BUMP",
+        "layer": 6,
+        "datatype": 0,
+        "polarity": "clear",
+        "mask": true,
+        "color": "#7849B8"
+      },
+      {
+        "purpose": "mark",
+        "name": "ALIGN",
+        "layer": 7,
+        "datatype": 0,
+        "polarity": "clear",
+        "mask": true,
+        "color": "#8C6D00"
+      },
+      {
+        "purpose": "die",
+        "name": "DIE",
+        "layer": 10,
+        "datatype": 0,
+        "polarity": "none",
+        "mask": false,
+        "color": "#5F6B7A"
+      },
+      {
+        "purpose": "epitaxy",
+        "name": "ACTIVE",
+        "layer": 20,
+        "datatype": 0,
+        "polarity": "clear",
+        "mask": true,
+        "color": "#2E7D32",
+        "min_width": 0.05,
+        "min_space": 0.05
+      },
+      {
+        "purpose": "implant",
+        "name": "IMPLANT",
+        "layer": 21,
+        "datatype": 0,
+        "polarity": "clear",
+        "mask": true,
+        "color": "#9E9D24",
+        "min_width": 0.008,
+        "min_space": 0.01
+      },
+      {
+        "purpose": "gate",
+        "name": "GATE_PLUNGER",
+        "layer": 22,
+        "datatype": 0,
+        "polarity": "clear",
+        "mask": true,
+        "color": "#EF6C00",
+        "min_width": 0.02,
+        "min_space": 0.02
+      },
+      {
+        "purpose": "barrier",
+        "name": "GATE_BARRIER",
+        "layer": 23,
+        "datatype": 0,
+        "polarity": "clear",
+        "mask": true,
+        "color": "#6D4C41",
+        "min_width": 0.015,
+        "min_space": 0.02
+      },
+      {
+        "purpose": "micromagnet",
+        "name": "MAGNET",
+        "layer": 24,
+        "datatype": 0,
+        "polarity": "clear",
+        "mask": true,
+        "color": "#455A64",
+        "min_width": 0.1,
+        "min_space": 0.1
+      },
+      {
+        "purpose": "electrode",
+        "name": "TRAP_METAL",
+        "layer": 25,
+        "datatype": 0,
+        "polarity": "clear",
+        "mask": true,
+        "color": "#C49000",
+        "min_width": 5.0,
+        "min_space": 4.0
+      },
+      {
+        "purpose": "waveguide",
+        "name": "WAVEGUIDE",
+        "layer": 30,
+        "datatype": 0,
+        "polarity": "clear",
+        "mask": true,
+        "color": "#0097A7",
+        "min_width": 0.15,
+        "min_space": 0.15
+      },
+      {
+        "purpose": "heater",
+        "name": "HEATER",
+        "layer": 31,
+        "datatype": 0,
+        "polarity": "clear",
+        "mask": true,
+        "color": "#D81B60",
+        "min_width": 1.0,
+        "min_space": 1.0
+      },
+      {
+        "purpose": "nanowire",
+        "name": "SNSPD",
+        "layer": 32,
+        "datatype": 0,
+        "polarity": "clear",
+        "mask": true,
+        "color": "#5E35B1",
+        "min_width": 0.06,
+        "min_space": 0.06
+      },
+      {
+        "purpose": "emitter",
+        "name": "EMITTER",
+        "layer": 33,
+        "datatype": 0,
+        "polarity": "clear",
+        "mask": true,
+        "color": "#FDD835",
+        "min_width": 0.05,
+        "min_space": 0.05
+      },
+      {
+        "purpose": "trench",
+        "name": "TRENCH",
+        "layer": 34,
+        "datatype": 0,
+        "polarity": "dark",
+        "mask": true,
+        "color": "#37474F",
+        "min_width": 1.0,
+        "min_space": 1.0
+      },
+      {
+        "purpose": "via",
+        "name": "VIA",
+        "layer": 40,
+        "datatype": 0,
+        "polarity": "clear",
+        "mask": true,
+        "color": "#212121",
+        "min_width": 2.0,
+        "min_space": 2.0
+      },
+      {
+        "purpose": "chiplet",
+        "name": "CHIPLET",
+        "layer": 41,
+        "datatype": 0,
+        "polarity": "none",
+        "mask": false,
+        "color": "#546E7A"
+      },
+      {
+        "purpose": "lvs_cut",
+        "name": "LVS_CUT",
+        "layer": 60,
+        "datatype": 0,
+        "polarity": "none",
+        "mask": false,
+        "color": "#AD4517"
+      },
+      {
+        "purpose": "label",
+        "name": "LABEL",
+        "layer": 61,
+        "datatype": 0,
+        "polarity": "none",
+        "mask": false,
+        "color": "#161616"
+      }
+    ],
+    "steps": [
+      {
+        "name": "Active material",
+        "detail": "Epitaxial heterostructure or bonded material, patterned to the device regions",
+        "layers": [
+          "epitaxy"
+        ]
+      },
+      {
+        "name": "Implantation",
+        "detail": "Contacts and donors, activation anneal before any superconductor",
+        "layers": [
+          "implant"
+        ]
+      },
+      {
+        "name": "Waveguides",
+        "detail": "Silicon nitride deposition and etch, oxide cladding, planarisation",
+        "layers": [
+          "waveguide"
+        ]
+      },
+      {
+        "name": "Emitters and trenches",
+        "detail": "Emitter placement or bonding, etch of apertures and thermal trenches",
+        "layers": [
+          "emitter",
+          "trench"
+        ]
+      },
+      {
+        "name": "Gates",
+        "detail": "Two gate levels by electron-beam or EUV lithography with thin oxide between them",
+        "layers": [
+          "gate",
+          "barrier"
+        ]
+      },
+      {
+        "name": "Magnets, detectors, heaters",
+        "detail": "Cobalt micromagnets, nanowire film and etch, resistive heaters",
+        "layers": [
+          "micromagnet",
+          "nanowire",
+          "heater"
+        ]
+      },
+      {
+        "name": "Trap metal and vias",
+        "detail": "Thick electrode metal and through connections",
+        "layers": [
+          "electrode",
+          "via"
+        ]
+      },
+      {
+        "name": "Alignment marks",
+        "detail": "Lift-off of high-contrast marks for e-beam registration",
+        "layers": [
+          "mark"
+        ]
+      },
+      {
+        "name": "Base metal",
+        "detail": "Sputter 200 nm film, pattern, etch, strip, clean",
+        "layers": [
+          "base_etch",
+          "flux_hole"
+        ]
+      },
+      {
+        "name": "Junctions",
+        "detail": "Aluminium junctions last among the devices, because they do not survive heat",
+        "layers": [
+          "jj_bottom",
+          "jj_top"
+        ]
+      },
+      {
+        "name": "Airbridges",
+        "detail": "Scaffold for the feet, metal, span lift-off, release",
+        "layers": [
+          "bridge_pad",
+          "bridge_span"
+        ]
+      },
+      {
+        "name": "Bumps and chiplets",
+        "detail": "Indium bumps, dicing, flip-chip bonding of control chiplets",
+        "layers": [
+          "bump_pad"
+        ]
+      }
+    ]
+  },
+  "design_sha256": "1870eef57034c003437e2fdd331c50e4bd12f3b25f66336ac81069a79ba768be"
+}

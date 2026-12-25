@@ -1,0 +1,36 @@
+# Sansqrit Chip
+
+> Rust program with a browser interface to design quantum chips by drag and drop, emulate them with physics-based noise, check them against process rules, and export GDSII release packages. Designs are `.sqc` files (JSON). Runs locally; no network access.
+
+Key facts for assistants:
+
+- To create or change a chip, write a `.sqc` file. Lengths are micrometres, temperature is kelvin, y points up. Leave out `design_sha256`.
+- Then run `sansqrit-chip check FILE.sqc --json` (exit code 0 means no rule errors), `analyze FILE.sqc --json`, `emulate FILE.sqc bell --json`.
+- Use only `kind`, pin and parameter names from docs/COMPONENTS.md. Unknown names are refused.
+- Start from a file in examples/ when possible; it is easier than placing parts from nothing.
+- The bundled processes are demonstrations. Never tell a user that a chip is approved for fabrication because the checks pass.
+- Example chips are reconstructions from published figures, not the original layouts.
+
+## Docs
+
+- [README](README.md): what the program does, commands, HTTP interface, limits
+- [AGENTS](AGENTS.md): how to work on the code and how to write designs that pass the checks
+- [File format](docs/SQC_FORMAT.md): the `.sqc` format explained
+- [JSON Schema](docs/sqc.schema.json): machine-readable definition with all kinds and parameter ranges
+- [Components](docs/COMPONENTS.md): every part, parameter, range, pin and operating limit
+- [Physics](docs/PHYSICS.md): model and source behind each number
+- [Validation](docs/VALIDATION.md): comparison with independent programs and published data
+
+## Examples
+
+- [Two qubits by hand](examples/two-qubits-by-hand.sqc): smallest complete chip with readout and drive
+- [IBM 5-qubit chip](examples/ibm-canary-5.sqc): small superconducting processor
+- [Tunable coupler pair](examples/tunable-coupler-pair.sqc): coupling that can be switched off
+- [Six-qubit silicon processor](examples/qutech-six-spin.sqc): spin qubits
+- [RISC-V hybrid module](examples/riscv-hybrid-module.sqc): spins, resonators, control electronics and light on one module
+- [100,000-qubit system](examples/hundred-thousand.sqc): one tile and the plan of a machine
+
+## Optional
+
+- [Plan](docs/PLAN.md): decisions and phases
+- [Demonstration process](pdk/sansqrit-demo-al.json) and [hybrid process](pdk/sansqrit-demo-hybrid.json)

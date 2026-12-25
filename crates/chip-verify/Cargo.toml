@@ -1,0 +1,12 @@
+[package]
+name = "chip-verify"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+serde.workspace = true
+rayon.workspace = true
+chip-core.workspace = true
+chip-layout.workspace = true

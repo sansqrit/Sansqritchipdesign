@@ -1,0 +1,21 @@
+[package]
+name = "chip-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+tiny_http.workspace = true
+clap.workspace = true
+chip-core.workspace = true
+chip-physics.workspace = true
+chip-layout.workspace = true
+chip-verify.workspace = true
+chip-engine.workspace = true
+
+[[bin]]
+name = "sansqrit-chip"
+path = "src/main.rs"

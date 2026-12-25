@@ -1,0 +1,14 @@
+[package]
+name = "chip-layout"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+i_overlay.workspace = true
+rayon.workspace = true
+chip-core.workspace = true
+chip-physics.workspace = true

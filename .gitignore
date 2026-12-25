@@ -1,0 +1,10 @@
+/target
+/projects/*
+!/projects/.gitkeep
+/out
+/venv
+/reference.json
+__pycache__/
+*.zip
+# internal brief of the project
+/Sansqrit_Quantum_Chip_Rust_Opus_Handoff.md
