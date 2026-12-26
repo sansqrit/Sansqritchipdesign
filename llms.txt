@@ -9,7 +9,7 @@ Key facts for assistants:
 - Use only `kind`, pin and parameter names from docs/COMPONENTS.md. Unknown names are refused.
 - Start from a file in examples/ when possible; it is easier than placing parts from nothing.
 - The bundled processes are demonstrations. Never tell a user that a chip is approved for fabrication because the checks pass.
-- Example chips are reconstructions from published figures, not the original layouts.
+- Example chips are estimates rebuilt from public documents, not the exact layouts, and not reviewed by the companies. Say so when you use them.
 
 ## Docs
 
@@ -23,6 +23,7 @@ Key facts for assistants:
 
 ## Examples
 
+- [All examples](examples/README.md): disclaimer, sources and differences of each
 - [Two qubits by hand](examples/two-qubits-by-hand.sqc): smallest complete chip with readout and drive
 - [IBM 5-qubit chip](examples/ibm-canary-5.sqc): small superconducting processor
 - [Tunable coupler pair](examples/tunable-coupler-pair.sqc): coupling that can be switched off

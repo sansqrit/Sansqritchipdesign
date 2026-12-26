@@ -32,6 +32,9 @@ enum Cmd {
         /// Read the interface from this folder instead of the built-in copy (for development)
         #[arg(long)]
         ui: Option<PathBuf>,
+        /// Also open the browser. If the program already runs on this port, only open the browser
+        #[arg(long)]
+        open: bool,
     },
     /// Write a complete starting design
     New {
@@ -134,9 +137,14 @@ fn write(p: &Path, data: &[u8]) -> Res<()> {
 
 fn run() -> Res<bool> {
     match Cli::parse().cmd {
-        Cmd::Serve { port, data, ui } => {
+        Cmd::Serve { port, data, ui, open } => {
+            if open && server::running(port) {
+                println!("Sansqrit Chip already runs at http://127.0.0.1:{port}");
+                server::browse(port);
+                return Ok(true);
+            }
             let s = Store::open(&data).map_err(|e| e.to_string())?;
-            server::serve(port, s, ui).map_err(|e| e.to_string())?;
+            server::serve(port, s, ui, open).map_err(|e| e.to_string())?;
             Ok(true)
         }
         Cmd::New { out, shape, qubits, tunable, name } => {

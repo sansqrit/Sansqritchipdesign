@@ -20,7 +20,7 @@ export function library(root) {
   (async () => {
     try {
       cards ??= await api('catalogue'); const kinds = [...new Set(cards.map(c => c.about.modality))];
-      mount(body, h('p', { class: 'muted', style: 'max-width:78ch;margin-top:0' }, 'Companies do not publish their mask files. These designs follow the published qubit count, arrangement and method; shapes, wiring and process are this program’s own. Each card lists its sources and what differs. Opening one makes a copy that you can change, test and export.'),
+      mount(body, h('p', { class: 'muted', style: 'max-width:78ch;margin-top:0' }, 'These are estimates from public documents, not the exact chips: companies do not publish their mask files, and have not reviewed these designs. They follow the published qubit count, arrangement and method; shapes, wiring and process are this program’s own. Each card lists its sources and what differs. Opening one makes a copy that you can change, test and export.'),
         h('div', { class: 'row wrap', style: 'margin-bottom:16px' }, h('input', { class: 'input', type: 'search', placeholder: 'Search', 'aria-label': 'Search examples', value: seen.q, style: 'max-width:240px', oninput: (e) => { seen.q = e.target.value; draw(); } }), pick([['all', 'Every technology'], ...kinds.map(k => [k, MODALITY[k] || k])], seen.m, v => { seen.m = v; draw(); }), seg([['all', 'All'], ['real', 'Real chips'], ['concept', 'Concepts']], seen.by, v => { seen.by = v; draw(); }), count), list);
       draw();
     } catch (e) { mount(body, alertBox('err', e.message)); }

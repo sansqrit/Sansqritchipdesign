@@ -1,3 +1,5 @@
+<img src="assets/icon.png" alt="Sansqrit Chip icon" width="96">
+
 # Sansqrit Chip
 
 Design quantum chips of any common kind by drag and drop, run them in an emulator with the noise their physics predicts, and export
@@ -25,8 +27,9 @@ The bundled processes are demonstrations made from published values. No foundry 
 chip built on them as a submission. For a real run you need a foundry's process file and rule deck, a full-wave check of the package, and the
 foundry's own sign-off. See [From design to foundry](#from-design-to-foundry).
 
-**The example chips are reconstructions.** Companies do not publish their mask files. The examples follow the published qubit count,
-arrangement and method; shapes, wiring and process are this program's own. Each lists its sources and how it differs.
+**The example chips are estimates, not exact copies.** Companies do not publish their mask files. The examples are rebuilt from public papers
+and documentation: they follow the published qubit count, arrangement and method; shapes, wiring and process are this program's own. The
+companies have not reviewed or endorsed them. [examples/README.md](examples/README.md) lists the sources and differences of each one.
 
 ## Contents
 
@@ -45,19 +48,31 @@ You need a current stable [Rust](https://rustup.rs) (tested with 1.100) and a cu
 git clone https://github.com/sansqrit/Sansqritchipdesign.git
 ```
 
-In the new folder:
+Then one file in the new folder starts everything. It builds the program when needed (a few minutes the first time) and opens the browser:
+
+| System | Start | Add an icon |
+|---|---|---|
+| Windows | double-click `start.cmd` | `start.cmd icon` puts one on the desktop |
+| macOS | double-click `start.command`, or `sh start.sh` | `sh start.sh icon` puts an app in `~/Applications` |
+| Linux | `sh start.sh` | `sh start.sh icon` puts one in the applications menu |
+
+Keep the window open while you work; closing it stops the program. Starting it twice only opens the browser again. Options are passed on, for
+example `sh start.sh --port 9000`. The program has been built and tested on Windows 11 only. The scripts for Linux and macOS were tested in
+an Ubuntu shell with a stand-in for the program, not on a Mac.
+
+By hand, without the starter:
 
 ```powershell
 cargo build --release -p chip-cli
 ```
 
 ```powershell
-.\target\release\sansqrit-chip.exe serve
+.\target\release\sansqrit-chip.exe serve --open
 ```
 
-On Linux and macOS the program is `./target/release/sansqrit-chip`. So far it has been built and tested on Windows 11 only.
+On Linux and macOS the program is `./target/release/sansqrit-chip`.
 
-Open <http://127.0.0.1:8787> and choose **Tutorials**, or **Examples** to open a finished chip. The first build of a new qubit shape takes a
+The address is <http://127.0.0.1:8787>. Choose **Tutorials**, or **Examples** to open a finished chip. The first build of a new qubit shape takes a
 few seconds because the field equations are solved; after that, results are reused.
 
 ## First steps
@@ -145,7 +160,7 @@ extra pulse instructions. The block on the chip is an outline with power, clock 
 | Diamond and light | QuTech ten-qubit register; Quandela Ascella; PsiQuantum Omega; entangled-light LED; qubit-to-light converter |
 | Concepts | RISC-V hybrid module; 100,000-qubit system |
 
-All are in [examples/](examples) as `.sqc` files, with four small designs of this project. Open one, change it, rebuild it, test it and export it like your own.
+All are in [examples/](examples/README.md) as `.sqc` files, with four small designs of this project. They are estimates from public documents, not the exact chips. Open one, change it, rebuild it, test it and export it like your own.
 
 ## Emulator
 
@@ -195,7 +210,7 @@ The same engine works without the browser.
 
 | Command | Purpose |
 |---|---|
-| `serve [--port 8787] [--data projects]` | Start the designer |
+| `serve [--port 8787] [--data projects] [--open]` | Start the designer; `--open` also opens the browser |
 | `new OUT.sqc --shape chain\|grid\|heavy-square\|heavy-hex -n N [--tunable] [--name NAME]` | Write a complete design |
 | `examples [ID\|all] [--out FOLDER]` | List the examples, or write them |
 | `check DESIGN [--process FILE] [--json]` | Run all rule and connection checks |
@@ -321,7 +336,9 @@ Principles:
 | `crates/` | The six Rust crates above |
 | `ui/` | The interface; compiled into the program |
 | `pdk/` | Demonstration processes |
-| `examples/` | Example designs |
+| `examples/` | Example designs, with sources and disclaimer |
+| `start.cmd`, `start.sh`, `start.command` | Starters for Windows, Linux and macOS |
+| `assets/`, `tools/` | Icon; scripts that draw it and write `examples/README.md` |
 | `verification/` | Independent comparison in Python |
 | `docs/` | [Physics](docs/PHYSICS.md), [validation](docs/VALIDATION.md), [file format](docs/SQC_FORMAT.md), [components](docs/COMPONENTS.md), [plan](docs/PLAN.md) |
 | `projects/` | Your chips (not in git): `design.json`, `revisions/`, installed processes in `_pdk/`, deleted chips in `_trash/` |

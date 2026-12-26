@@ -1,4 +1,7 @@
 * text=auto eol=lf
+*.cmd text eol=crlf
+*.ico binary
+*.icns binary
 *.sqc text eol=lf linguist-language=JSON
 *.jpg binary
 *.png binary

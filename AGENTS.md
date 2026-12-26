@@ -9,11 +9,11 @@ Read [README.md](README.md) for the purpose and the commands. This file tells yo
 | Build | `cargo build --release -p chip-cli` |
 | All tests | `cargo test --workspace --release` (several minutes; lattices are the slowest) |
 | One crate | `cargo test --release -p chip-physics` |
-| Run | `target/release/sansqrit-chip serve`, then http://127.0.0.1:8787 |
+| Run | `target/release/sansqrit-chip serve`, then http://127.0.0.1:8787. For people: `start.cmd`, `start.sh`, `start.command` |
 | Run with UI from disk | `target/release/sansqrit-chip serve --ui ui` (reload the browser after an edit) |
-| Renew generated documents | `sansqrit-chip library > docs/COMPONENTS.md`, `sansqrit-chip library --schema > docs/sqc.schema.json`, both in UTF-8 |
+| Renew generated documents | `sansqrit-chip library > docs/COMPONENTS.md`, `sansqrit-chip library --schema > docs/sqc.schema.json`, both in UTF-8; `python tools/examples_readme.py` for `examples/README.md` |
 
-The files in `ui/`, `pdk/` are compiled into the program. Rebuild after changing them.
+The files in `ui/`, `pdk/` and the icon in `assets/` are compiled into the program. Rebuild after changing them.
 
 ## Where things are
 
@@ -51,7 +51,7 @@ Dependencies point downwards only: core, then physics and layout, verify, engine
 ## Add an example chip
 
 Add an entry in `chip-engine/src/catalogue.rs` with published facts, a source for each, and an honest list of differences. The test
-`chip-engine/tests/catalogue.rs` builds, checks and round-trips all of them. Then write the file with `sansqrit-chip examples ID --out examples`.
+`chip-engine/tests/catalogue.rs` builds, checks and round-trips all of them. Then write the file with `sansqrit-chip examples ID --out examples` and renew `examples/README.md`.
 
 ## Write a design that passes the checks
 

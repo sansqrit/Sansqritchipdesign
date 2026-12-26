@@ -263,10 +263,32 @@ impl App {
     }
 }
 
-pub fn serve(port: u16, store: Store, ui: Option<std::path::PathBuf>) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    let server = Arc::new(Server::http(("127.0.0.1", port))?);
+/// Whether this program, and not another one, answers on the port.
+pub fn running(port: u16) -> bool {
+    use std::io::Write;
+    use std::time::Duration;
+    let ask = || -> std::io::Result<String> {
+        let mut s = std::net::TcpStream::connect_timeout(&([127, 0, 0, 1], port).into(), Duration::from_millis(500))?;
+        s.set_read_timeout(Some(Duration::from_secs(2)))?;
+        write!(s, "GET / HTTP/1.0\r\nHost: 127.0.0.1:{port}\r\n\r\n")?;
+        let mut page = vec![];
+        s.take(1 << 16).read_to_end(&mut page)?;
+        Ok(String::from_utf8_lossy(&page).into())
+    };
+    port != 0 && ask().is_ok_and(|p| p.contains("<title>Sansqrit Chip</title>"))
+}
+pub fn browse(port: u16) {
+    let url = format!("http://127.0.0.1:{port}");
+    let (program, args): (&str, &[&str]) = if cfg!(windows) { ("rundll32", &["url.dll,FileProtocolHandler"]) } else if cfg!(target_os = "macos") { ("open", &[]) } else { ("xdg-open", &[]) };
+    let quiet = std::process::Stdio::null;
+    if std::process::Command::new(program).args(args).arg(&url).stdout(quiet()).stderr(quiet()).spawn().is_err() { println!("Open {url} in your browser."); }
+}
+
+pub fn serve(port: u16, store: Store, ui: Option<std::path::PathBuf>, open: bool) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+    let server = Arc::new(Server::http(("127.0.0.1", port)).map_err(|e| format!("port {port} cannot be used ({e}); choose another one with --port"))?);
     let port = server.server_addr().to_ip().map_or(port, |a| a.port());
     println!("Sansqrit Chip is running at http://127.0.0.1:{port}  (Ctrl+C to stop)");
+    if open { browse(port); }
     let app = Arc::new(App { store, recent: Mutex::new(vec![]), ui });
     let hs: Vec<_> = (0..4).map(|_| {
         let (s, app) = (server.clone(), app.clone());
