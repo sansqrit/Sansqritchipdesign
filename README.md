@@ -38,7 +38,7 @@ companies have not reviewed or endorsed them. [examples/README.md](examples/READ
 [Your own process](#using-your-own-process) · [Architecture](#architecture) · [HTTP interface](#http-interface) · [Accuracy](#accuracy) ·
 [Limits](#limits) · [Development](#development) · [Roadmap](#roadmap) · [Sources](#sources)
 
-For AI assistants: start with [llms.txt](llms.txt) and [AGENTS.md](AGENTS.md). The example designs and reference documents are also a
+For AI assistants: start with [llms.txt](llms.txt) and [AGENTS.md](AGENTS.md). [docs/QUESTIONS.md](docs/QUESTIONS.md) answers common questions about chip design. Questions, designs and documents are also a
 [Hugging Face dataset](https://huggingface.co/datasets/sansqrit/sansqrit-chip-design); `datasets/huggingface/upload_to_hf.py` renews it.
 
 ## Quick start

@@ -3,6 +3,9 @@ license: apache-2.0
 language:
   - en
 pretty_name: Sansqrit Chip designs
+task_categories:
+  - question-answering
+  - text-generation
 tags:
   - quantum-computing
   - chip-design
@@ -12,12 +15,14 @@ tags:
   - hardware
 size_categories:
   - n<1K
-viewer: false
+configs:
+  - config_name: qa
+    data_files: qa.jsonl
 ---
 
-# Sansqrit Chip: quantum chip designs and reference
+# Sansqrit Chip: questions, designs and reference
 
-Quantum chip designs as `.sqc` files (JSON), with the definition of the format, a reference of all parts, and the physics behind the
+127 questions and answers about quantum chip design, and quantum chip designs as `.sqc` files (JSON), with the definition of the format, a reference of all parts, and the physics behind the
 predictions. The files come from the open-source program [Sansqrit Chip](https://github.com/sansqrit/Sansqritchipdesign), which opens,
 checks, emulates and exports them.
 
@@ -30,6 +35,8 @@ checks, emulates and exports them.
 
 | Path | Content |
 |---|---|
+| `qa.jsonl` | 127 questions and answers in 13 topics: `topic`, `question`, `answer`, `source` |
+| `docs/QUESTIONS.md` | The same, to read |
 | `examples/*.sqc` | 35 designs: 27 estimates of real chips, 4 concepts, 4 small designs of this project |
 | `examples/README.md` | Sources of each design and how it differs from the real chip |
 | `docs/SQC_FORMAT.md` | The file format explained, with a minimal file |
@@ -37,7 +44,18 @@ checks, emulates and exports them.
 | `docs/COMPONENTS.md` | Every part: parameters, ranges, pins, operating limits |
 | `docs/PHYSICS.md` | Models and their sources |
 
-This is reference material: documents and designs, not question-and-answer pairs, and without training and validation splits.
+The questions were written by an AI assistant from the documents of this project and the publications they cite, not by a chip designer, and
+no expert has reviewed them. Each names its source. The two complete designs in the answers pass the checks of the program. All rows are
+in one split, `train`; there is no separate test set.
+
+## Load the questions
+
+```python
+from datasets import load_dataset
+
+qa = load_dataset("sansqrit/sansqrit-chip-design", "qa", split="train")
+print(qa[0]["question"], qa[0]["answer"], sep="\n")
+```
 
 ## Read a design
 
@@ -58,6 +76,7 @@ for part in chip["design"]["components"]:
 
 ## Limits
 
+- Answers simplify. Figures described as predictions or assumptions of the program are not measurements.
 - No chip in this dataset has been made or measured with this tool.
 - In the designs of large IBM, Google and USTC chips, tunable couplers are replaced by fixed lines.
 - Parts other than transmons, resonators and lines use compact planning models.

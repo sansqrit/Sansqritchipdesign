@@ -15,6 +15,7 @@ Key facts for assistants:
 
 - [README](README.md): what the program does, commands, HTTP interface, limits
 - [AGENTS](AGENTS.md): how to work on the code and how to write designs that pass the checks
+- [Questions and answers](docs/QUESTIONS.md): quantum chip design explained, with sources and two complete small designs
 - [File format](docs/SQC_FORMAT.md): the `.sqc` format explained
 - [JSON Schema](docs/sqc.schema.json): machine-readable definition with all kinds and parameter ranges
 - [Components](docs/COMPONENTS.md): every part, parameter, range, pin and operating limit
