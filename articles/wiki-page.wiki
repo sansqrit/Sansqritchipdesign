@@ -1,0 +1,92 @@
+<!--
+DO NOT SUBMIT THIS TEXT TO WIKIPEDIA.
+It was written with an AI assistant, and English Wikipedia does not allow AI-generated article text (guideline of March 2026).
+It is in Wikipedia's format so that you can use it on your own wiki, or as a source of facts and references.
+See wikipedia-notes.md for what Wikipedia would need.
+-->
+{{Infobox software
+| name = Sansqrit Chip
+| logo = icon.png
+| screenshot = designer.jpg
+| caption = The designer page with a two-qubit chip
+| author = Karthik V
+| developer = Karthik V
+| latest release version = 0.1.0
+| programming language = [[Rust (programming language)|Rust]], [[JavaScript]]
+| operating system = [[Microsoft Windows|Windows]]; start scripts for Linux and macOS
+| genre = [[Electronic design automation]]
+| license = [[Apache License 2.0]]
+| website = {{URL|https://github.com/sansqrit/Sansqritchipdesign}}
+}}
+
+'''Sansqrit Chip''' is an [[open-source software|open-source]] program for drawing and simulating [[quantum computing|quantum computer]] chips, designed and developed by Karthik V. Users place components in a web browser. The program calculates the expected behaviour from the drawn shapes, simulates small quantum programs with the resulting noise, and writes mask data in the [[GDSII]] format.<ref name="readme" /> It runs locally and is released under the Apache License 2.0.<ref name="readme" />
+
+According to its documentation, no chip designed with the program has been fabricated and measured.<ref name="validation" />
+
+== Features ==
+The component library has 29 parts in eight groups: [[superconducting quantum computing|superconducting circuits]], spins in silicon, topological devices, [[trapped-ion quantum computer|trapped ions]], [[neutral atom quantum computer|neutral atoms]], [[nitrogen-vacancy center|defects in diamond]], photonics, and control electronics including an outline for a [[RISC-V]] processor.<ref name="components" />
+
+The emulator runs programs in [[OpenQASM]] on up to 14 qubits. Error rates are derived from the shapes, materials, wiring and temperature of the design. Crosstalk between simultaneous gates and leakage to higher energy levels are not included.<ref name="physics" />
+
+Shapes can be imported from GDSII files, and a second, grounded chip can be placed face down over the design. The program can arrange qubits to suit a given OpenQASM program, and it exports [[SPICE]] netlists and meshes for the field solver Palace. A Python package is included.<ref name="readme" /> The documentation states that several of these functions were prompted by a comparison with EDA-Q, another open-source design tool.<ref name="edaq" />
+
+The program ships with 31 example chips. Of these, 27 are reconstructions based on publications about devices from companies and laboratories such as IBM, Google, Microsoft, Intel and Quantinuum, and four are concepts. The documentation describes the reconstructions as estimates that the organisations have not reviewed, because original mask data is not public.<ref name="examples" />
+
+== Design ==
+The software consists of six Rust packages and a browser interface.
+
+{| class="wikitable"
+! Package !! Purpose
+|-
+| chip-core || Design and process files, units, checksums
+|-
+| chip-physics || Models of qubits, lines, noise, light and cooling
+|-
+| chip-layout || Components, wire routing, polygons, GDSII
+|-
+| chip-verify || Design rule and connection checks
+|-
+| chip-engine || Analysis, emulator, examples, release package
+|-
+| chip-cli || Local web server and command line
+|}
+
+Designs are stored in the <code>.sqc</code> format, which is based on [[JSON]].<ref name="format" /> All other output is calculated from this file.
+
+=== Physical models ===
+For [[transmon]] qubits, the program solves for the capacitance of the drawn metal and obtains the energy levels by diagonalising the circuit [[Hamiltonian (quantum mechanics)|Hamiltonian]] described by Koch et al.<ref name="koch" /> The impedance of [[coplanar waveguide]]s follows Göppl et al.<ref name="goppl" /> Estimates of frequency collisions use the conditions published by Hertzberg et al.,<ref name="hertzberg" /> tunable couplers follow Yan et al.,<ref name="yan" /> and the heat load of the refrigerator uses measurements by Krinner et al.<ref name="krinner" /> Devices of other types are described by simpler models intended for planning.<ref name="physics" />
+
+=== Comparison with other software ===
+The project's documentation reports comparisons with [[KLayout]], scqubits<ref name="scqubits" /> and QuTiP.<ref name="qutip" /> It gives a difference of 0.23 percent in the capacitance of a cross-shaped qubit against a separate finite-difference calculation, and up to 3.6 percent for other shapes against finite elements.<ref name="validation" /> These comparisons were made by the project itself.
+
+== Limitations ==
+The included manufacturing processes are demonstrations and have not been approved by a foundry. The program does not simulate the package of a chip or its electromagnetic modes, for which its documentation recommends a full-wave solver.<ref name="validation" /> It has been tested on Windows 11 only.<ref name="readme" />
+
+== See also ==
+* [[Electronic design automation]]
+* [[KLayout]]
+* [[Superconducting quantum computing]]
+* [[Transmon]]
+
+== References ==
+<!-- The first six come from the project itself. They do not show that the subject is notable. -->
+<references>
+<ref name="readme">{{cite web |title=Sansqrit Chip |url=https://github.com/sansqrit/Sansqritchipdesign |website=GitHub |access-date=26 December 2026}}</ref>
+<ref name="components">{{cite web |title=Components |url=https://github.com/sansqrit/Sansqritchipdesign/blob/main/docs/COMPONENTS.md |website=GitHub |access-date=26 December 2026}}</ref>
+<ref name="physics">{{cite web |title=Physics |url=https://github.com/sansqrit/Sansqritchipdesign/blob/main/docs/PHYSICS.md |website=GitHub |access-date=26 December 2026}}</ref>
+<ref name="validation">{{cite web |title=Validation |url=https://github.com/sansqrit/Sansqritchipdesign/blob/main/docs/VALIDATION.md |website=GitHub |access-date=26 December 2026}}</ref>
+<ref name="format">{{cite web |title=The .sqc file format, version 1.0 |url=https://github.com/sansqrit/Sansqritchipdesign/blob/main/docs/SQC_FORMAT.md |website=GitHub |access-date=26 December 2026}}</ref>
+<ref name="examples">{{cite web |title=Example designs |url=https://github.com/sansqrit/Sansqritchipdesign/blob/main/examples/README.md |website=GitHub |access-date=26 December 2026}}</ref>
+<ref name="koch">{{cite arXiv |last=Koch |first=Jens |display-authors=etal |date=2007 |title=Charge insensitive qubit design derived from the Cooper pair box |eprint=cond-mat/0703002}}</ref>
+<ref name="goppl">{{cite arXiv |last=Göppl |first=M. |display-authors=etal |date=2008 |title=Coplanar Waveguide Resonators for Circuit Quantum Electrodynamics |eprint=0807.4094}}</ref>
+<ref name="hertzberg">{{cite arXiv |last=Hertzberg |first=Jared B. |display-authors=etal |date=2020 |title=Laser-annealing Josephson junctions for yielding scaled-up superconducting quantum processors |eprint=2009.00781}}</ref>
+<ref name="yan">{{cite arXiv |last=Yan |first=Fei |display-authors=etal |date=2018 |title=A tunable coupling scheme for implementing high-fidelity two-qubit gates |eprint=1803.09813}}</ref>
+<ref name="krinner">{{cite arXiv |last=Krinner |first=Sebastian |display-authors=etal |date=2018 |title=Engineering cryogenic setups for 100-qubit scale superconducting circuit systems |eprint=1806.07862}}</ref>
+<ref name="edaq">{{cite web |title=Sansqrit Chip and EDA-Q compared |url=https://github.com/sansqrit/Sansqritchipdesign/blob/main/docs/COMPARISON_EDA-Q.md |website=GitHub |access-date=27 December 2026}}</ref>
+<ref name="scqubits">{{cite arXiv |last1=Groszkowski |first1=Peter |last2=Koch |first2=Jens |date=2021 |title=Scqubits: a Python package for superconducting qubits |eprint=2107.08552}}</ref>
+<ref name="qutip">{{cite arXiv |last=Johansson |first=J. R. |display-authors=etal |date=2011 |title=QuTiP: An open-source Python framework for the dynamics of open quantum systems |eprint=1110.0573}}</ref>
+</references>
+
+== External links ==
+* [https://github.com/sansqrit/Sansqritchipdesign Source code] on GitHub
+* [https://huggingface.co/datasets/sansqrit/sansqrit-chip-design Example designs and questions] on Hugging Face

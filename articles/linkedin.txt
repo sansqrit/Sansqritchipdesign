@@ -1,0 +1,28 @@
+I widened the gap around a qubit to make it live longer. One source of loss got a third better. The qubit's lifetime went from 26.1 to 26.6 microseconds.
+
+The bigger shape had moved closer to its own readout line, and the energy leaked out there instead.
+
+That happened in a simulation, inside a tool I designed and developed: Sansqrit Chip. You drag qubits onto a chip in your browser, wire them up, and it works out frequencies, lifetimes and errors from the shapes you drew. Then you can run a quantum program on your own design and see what goes wrong, and why.
+
+What's in it:
+- 29 parts from eight technologies: superconducting, silicon spin, ion, atom, diamond, photonic, topological and control electronics
+- Paste a quantum program and get a chip arranged for it
+- Import your own shapes, or lay a second chip face down over the first
+- 31 example chips to take apart, based on public information about IBM, Google, Microsoft and others
+- 13 tutorials, starting with a five-minute one
+- mask files and reports at the end
+
+What it isn't: the examples are my estimates from published papers, not the companies' real layouts, and they haven't endorsed them. No chip made with the tool has been fabricated yet. For a real run you still need a foundry's own rules and approval.
+
+I built it with a lot of help from an AI assistant, and checked the results against established tools: KLayout, scqubits and QuTiP. Several newer features were inspired by EDA-Q, another open-source chip designer.
+
+It's free and open source, written in Rust, and runs on your own computer.
+
+If you design real quantum hardware, I'd value your criticism more than your likes. What would you check first?
+
+Code: https://github.com/sansqrit/Sansqritchipdesign
+
+Karthik V
+Design and development, Sansqrit Chip
+
+#QuantumComputing #ChipDesign #Rust #OpenSource
