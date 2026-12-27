@@ -84,7 +84,7 @@ fn seeded_defects_are_found() {
 fn pocket_transmons() {
     let p = Pdk::demo();
     let mut d = Design::blank("pocket", "Pocket", 6000.0, 5000.0);
-    let c = |id: &str, kind, x, y, rot, q: &[(&str, f64)]| Component { id: id.into(), kind, x, y, rot, params: q.iter().map(|(k, v)| (k.to_string(), *v)).collect() };
+    let c = |id: &str, kind, x, y, rot, q: &[(&str, f64)]| Component { id: id.into(), kind, x, y, rot, shape: None, params: q.iter().map(|(k, v)| (k.to_string(), *v)).collect() };
     let w = |id: &str, a: (&str, &str), b: (&str, &str)| Wire { id: id.into(), a: PinRef { c: a.0.into(), p: a.1.into() }, b: PinRef { c: b.0.into(), p: b.1.into() }, path: vec![] };
     d.components = vec![
         c("QA", Kind::Pocket, 2000.0, 2000.0, 0, &[("f01_ghz", 4.9)]), c("QB", Kind::Pocket, 4000.0, 2000.0, 0, &[("f01_ghz", 5.0)]),
@@ -108,7 +108,7 @@ fn loose_parts_are_only_open() {
         let mut d = Design::blank("t", "T", 9000.0, 9000.0);
         for (i, kind) in [Kind::Xmon, Kind::Pocket, Kind::Resonator, Kind::Feedline, Kind::Launchpad, Kind::Bump, Kind::JjTest, Kind::Mark].into_iter().enumerate() {
             let (x, y) = (1500.0 + 2000.0 * (i % 4) as f64, 3000.0 + 3000.0 * (i / 4) as f64);
-            d.components.push(Component { id: format!("X{i}"), kind, x, y, rot, params: Default::default() });
+            d.components.push(Component { id: format!("X{i}"), kind, x, y, rot, shape: None, params: Default::default() });
         }
         let r = verify(&d, &p, &elaborate(&d, &p).unwrap());
         let e: Vec<_> = r.issues.iter().filter(|i| i.severity == "error").map(|i| &i.rule).collect();
@@ -120,7 +120,7 @@ fn loose_parts_are_only_open() {
 fn feedlines_in_series_are_one_readout_line() {
     let p = Pdk::demo();
     let mut d = Design::blank("t", "T", 6000.0, 5000.0);
-    let mut add = |id: &str, kind, x, y, params: &[(&str, f64)]| d.components.push(Component { id: id.into(), kind, x, y, rot: 0, params: params.iter().map(|(k, v)| (k.to_string(), *v)).collect() });
+    let mut add = |id: &str, kind, x, y, params: &[(&str, f64)]| d.components.push(Component { id: id.into(), kind, x, y, rot: 0, shape: None, params: params.iter().map(|(k, v)| (k.to_string(), *v)).collect() });
     add("F1", Kind::Feedline, 1500.0, 3000.0, &[("length", 1200.0)]);
     add("F2", Kind::Feedline, 3500.0, 3000.0, &[("length", 1200.0)]);
     add("R1", Kind::Resonator, 1500.0, 2973.0, &[("f_ghz", 6.7)]);

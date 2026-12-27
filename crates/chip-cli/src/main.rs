@@ -4,7 +4,7 @@ mod server;
 use chip_core::sqc::Sqc;
 use chip_core::{Design, Pdk};
 use chip_engine::release::{self, Request, Stage};
-use chip_engine::{catalogue, emulator, store::Store, templates};
+use chip_engine::{arrange, catalogue, circuit, emulator, palace, store::Store, templates};
 use clap::{Parser, Subcommand, ValueEnum};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -88,6 +88,47 @@ enum Cmd {
         #[arg(long)]
         json: bool,
     },
+    /// Arrange qubits for an OpenQASM program, so that it needs few swaps, and write the design
+    Arrange {
+        program: PathBuf,
+        out: PathBuf,
+        /// Flux-tunable qubits with a flux line each
+        #[arg(long)]
+        tunable: bool,
+        #[arg(long)]
+        name: Option<String>,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Show the chip as an electrical circuit, or write it as a SPICE netlist
+    Circuit { design: PathBuf, #[arg(long)] process: Option<PathBuf>, #[arg(long)] json: bool, /// Write a SPICE netlist to this file
+        #[arg(long)] spice: Option<PathBuf> },
+    /// Export one part for the finite-element solver Palace (mesh, configuration and a note, zip)
+    Palace { design: PathBuf, part: String, out: PathBuf, #[arg(long)] process: Option<PathBuf>, /// Size of the smallest mesh cells, um
+        #[arg(long, default_value_t = 3.0)] cell: f64 },
+    /// Place a shape from a GDSII file on a design. Without --layer: list the cells and layers of the file
+    Shape {
+        gds: PathBuf,
+        design: Option<PathBuf>,
+        out: Option<PathBuf>,
+        #[arg(long)]
+        layer: Option<i16>,
+        #[arg(long, default_value_t = 0)]
+        datatype: i16,
+        #[arg(long)]
+        cell: Option<String>,
+        /// The layer shows the metal that stays; the default is the metal that is removed
+        #[arg(long)]
+        metal: bool,
+        /// Name of the new part
+        #[arg(long, default_value = "S1")]
+        id: String,
+        /// Centre on the chip, um
+        #[arg(long, allow_negative_numbers = true)]
+        x: Option<f64>,
+        #[arg(long, allow_negative_numbers = true)]
+        y: Option<f64>,
+    },
     /// List the real-world examples, or write one (or all) as .sqc
     Examples { id: Option<String>, #[arg(long, default_value = ".")] out: PathBuf },
     /// Convert between .sqc and a bare design (.json); the ending of the output decides
@@ -116,6 +157,12 @@ fn with_process(f: Sqc, process: &Option<PathBuf>) -> Res<(Design, Pdk)> {
         None => f.process.or_else(|| Pdk::bundled().into_iter().find(|p| p.id == d.process.id && p.revision == d.process.revision)).ok_or_else(|| format!("process {} revision {} is not part of this program; name its file with --process", d.process.id, d.process.revision))?,
     };
     Ok((d, p))
+}
+/// A project name made from the file name.
+fn project_id(out: &Path) -> String {
+    let s: String = out.file_stem().and_then(|s| s.to_str()).unwrap_or("chip").chars().take(60).map(|c| if c.is_ascii_alphanumeric() { c.to_ascii_lowercase() } else { '-' }).collect();
+    let s = s.trim_matches('-');
+    if s.is_empty() { "chip".into() } else { s.into() }
 }
 fn save_design(out: &Path, f: Sqc) -> Res<()> {
     if out.exists() { return Err(format!("{} already exists", out.display())); }
@@ -150,8 +197,7 @@ fn run() -> Res<bool> {
         Cmd::New { out, shape, qubits, tunable, name } => {
             if out.exists() { return Err(format!("{} already exists", out.display())); }
             let k = match shape { Shape::Chain => templates::Lattice::Chain, Shape::Grid => templates::Lattice::Grid, Shape::HeavySquare => templates::Lattice::HeavySquare, Shape::HeavyHex => templates::Lattice::HeavyHex };
-            let stem: String = out.file_stem().and_then(|s| s.to_str()).unwrap_or("chip").chars().map(|c| if c.is_ascii_alphanumeric() { c.to_ascii_lowercase() } else { '-' }).collect();
-            let d = templates::lattice(stem.trim_matches('-'), &name.unwrap_or_else(|| format!("{qubits}-qubit chip")), k, qubits, tunable).map_err(|e| e.to_string())?;
+            let d = templates::lattice(&project_id(&out), &name.unwrap_or_else(|| format!("{qubits}-qubit chip")), k, qubits, tunable).map_err(|e| e.to_string())?;
             let text = format!("{}: {} components, {} wires, die {} x {} um", out.display(), d.components.len(), d.wires.len(), d.die.width, d.die.height);
             save_design(&out, Sqc::new(d, Some(Pdk::demo()), None))?;
             println!("{text}");
@@ -221,6 +267,65 @@ fn run() -> Res<bool> {
             for (n, e) in &r.outcome.budget { println!("expected errors per run, {n}: {e:.4}"); }
             Ok(true)
         }
+        Cmd::Arrange { program, out, tunable, name, json } => {
+            if out.exists() { return Err(format!("{} already exists", out.display())); }
+            let text = match emulator::PROGRAMS.iter().find(|x| x.0 == program.to_string_lossy()) { Some(x) => x.3.to_string(), None => read(&program)? };
+            let a = arrange::arrange(&project_id(&out), &name.unwrap_or_else(|| "Chip for a program".into()), &text, tunable)?;
+            if json { println!("{}", serde_json::to_string_pretty(&a).unwrap()); } else {
+                println!("{}: {} qubits, {} couplings, {} two-qubit gates", out.display(), a.qubits, a.couplings, a.two_qubit_gates);
+                println!("swaps needed: {} (on a plain square lattice: {})", a.swaps, a.swaps_plain_grid);
+                println!("qubit k of the program sits on Q(k+1); choose Q1, Q2, ... in this order when you run it");
+            }
+            save_design(&out, Sqc::new(a.design, Some(Pdk::demo()), None))?;
+            Ok(true)
+        }
+        Cmd::Circuit { design, process, json, spice } => {
+            let (d, _, l) = load(&design, &process)?;
+            let c = circuit::circuit(&l);
+            if let Some(f) = &spice { write(f, circuit::spice(&d, &c).as_bytes())?; }
+            if json { println!("{}", serde_json::to_string_pretty(&c).unwrap()); return Ok(true); }
+            for p in &c.parts {
+                println!("{} ({:?}), capacitances in fF, ground on the diagonal", p.id, p.kind);
+                println!("  {:<8}{}", "", p.nodes.iter().map(|n| format!("{n:>9}")).collect::<String>());
+                for (n, r) in p.nodes.iter().zip(&p.mutual_f) { println!("  {n:<8}{}", r.iter().map(|v| format!("{:>9.3}", v * 1e15)).collect::<String>()); }
+                if let Some(j) = &p.junction { println!("  junction {} to {}: Ic {:.2} nA, EJ {:.3} GHz, L {:.3} nH; EC {:.1} MHz", j.from, j.to, j.ic_a * 1e9, j.ej_hz / 1e9, j.lj_h * 1e9, p.ec_hz.unwrap_or(0.0) / 1e6); }
+            }
+            for r in &c.resonators { println!("{:<8} {:.4} GHz as L {:.4} nH and C {:.2} fF", r.id, r.f_hz / 1e9, r.l_h * 1e9, r.c_f * 1e15); }
+            println!("{} lines of {:.2} ohm{}", c.lines.len(), c.z0_ohm, spice.map_or(String::new(), |f| format!("; netlist in {}", f.display())));
+            Ok(true)
+        }
+        Cmd::Palace { design, part, out, process, cell } => {
+            let f = Sqc::from_text(&read(&design)?).map_err(|e| e.to_string())?;
+            let (d, p) = with_process(f, &process)?;
+            let e = palace::export(&d, &p, &part, cell)?;
+            write(&out, &palace::archive(&part, &e)?)?;
+            println!("{}: {} cells, terminals {}{}", out.display(), e.cells, e.terminals.join(", "), if e.step_um > 0.0 { format!(", curves in steps of {:.1} um", e.step_um) } else { String::new() });
+            Ok(true)
+        }
+        Cmd::Shape { gds, design, out, layer, datatype, cell, metal, id, x, y } => {
+            let lib = chip_layout::import::Library::read(&std::fs::read(&gds).map_err(|e| format!("{}: {e}", gds.display()))?)?;
+            let Some(layer) = layer else {
+                for c in lib.contents() { println!("{}", c.name); for l in &c.layers { println!("  layer {}/{}: {} polygons, {:.1} x {:.1} um", l.layer, l.datatype, l.polygons, l.width_um, l.height_um); } }
+                println!("Place one with: sansqrit-chip shape {} DESIGN.sqc OUT.sqc --layer N --datatype N", gds.display());
+                return Ok(true);
+            };
+            let (Some(design), Some(out)) = (design, out) else { return Err("name the design to add the shape to, and the file to write".into()) };
+            let (name, layers) = lib.flatten(cell.as_deref())?;
+            let polygons = layers.get(&(layer, datatype)).ok_or_else(|| format!("cell '{name}' has nothing on layer {layer}/{datatype}"))?;
+            let s = chip_layout::shapes::import(polygons, metal, &format!("{}, cell {name}, layer {layer}/{datatype}", gds.file_name().map_or(String::new(), |f| f.to_string_lossy().into())))?;
+            let f = Sqc::from_text(&read(&design)?).map_err(|e| e.to_string())?;
+            let about = f.about.clone();
+            let (mut d, p) = with_process(f, &None)?;
+            if d.component(&id).is_some() { return Err(format!("the design already has a part '{id}'; choose another name with --id")); }
+            println!("{id}: pins {}", if s.pins.is_empty() { "none (no line reaches the edge of the drawing)".into() } else { s.pins.iter().map(|p| format!("{} at {:.1}, {:.1} um", p.p, p.x, p.y)).collect::<Vec<_>>().join("; ") });
+            let c = chip_core::Component { id: id.clone(), kind: chip_core::Kind::Shape, x: x.unwrap_or(d.die.width / 2.0), y: y.unwrap_or(d.die.height / 2.0), rot: 0, shape: Some(id.clone()), params: Default::default() };
+            d.shapes.insert(id, s);
+            d.components.push(c);
+            chip_layout::elaborate(&d, &p).map_err(|e| e.to_string())?;
+            save_design(&out, Sqc::new(d, Some(p), about))?;
+            println!("{}", out.display());
+            Ok(true)
+        }
         Cmd::Examples { id, out } => {
             let Some(id) = id else {
                 for c in catalogue::cards() { println!("{:<24} {:<16} {:>7} qubits  {} ({}, {})", c.id, c.about.modality, c.qubits, c.name, c.about.organization, c.about.year); }
@@ -279,7 +384,8 @@ fn schema_of_sqc() -> serde_json::Value {
     }).collect();
     let mut component = obj(&["id", "kind", "x", "y"], json!({
         "id": id, "kind": { "enum": kinds }, "x": range(-1e6, 1e6, "um, origin at the lower left corner of the die"), "y": range(-1e6, 1e6, "um, upwards"),
-        "rot": { "enum": [0, 90, 180, 270], "description": "degrees counterclockwise" }, "params": { "type": "object" }
+        "rot": { "enum": [0, 90, 180, 270], "description": "degrees counterclockwise" }, "params": { "type": "object" },
+        "shape": { "type": "string", "description": "only for kind shape: name of a drawing in shapes" }
     }));
     component["allOf"] = json!(per_kind);
     let pin = obj(&["c", "p"], json!({ "c": { "type": "string", "description": "component id" }, "p": { "type": "string", "description": "pin name, see COMPONENTS.md" } }));
@@ -290,8 +396,12 @@ fn schema_of_sqc() -> serde_json::Value {
         "process": named,
         "operating": obj(&["stage_temperature_k"], json!({ "stage_temperature_k": range(0.001, 400.0, "kelvin; at most 1 for superconducting_transmon"), "magnetic_field_t": range(0.0, 15.0, "tesla") })),
         "die": obj(&["width", "height"], json!({ "width": range(1000.0, 300_000.0, "um"), "height": range(1000.0, 300_000.0, "um") })),
-        "options": obj(&[], json!({ "ground_bridges": { "type": "boolean" }, "flux_holes": { "type": "boolean" }, "corner_marks": { "type": "boolean" }, "cpw_width": range(1.0, 100.0, "um"), "cpw_gap": range(1.0, 100.0, "um"), "bend_radius": range(5.0, 1000.0, "um") })),
+        "options": obj(&[], json!({ "ground_bridges": { "type": "boolean" }, "flux_holes": { "type": "boolean" }, "corner_marks": { "type": "boolean" }, "cpw_width": range(1.0, 100.0, "um"), "cpw_gap": range(1.0, 100.0, "um"), "bend_radius": range(5.0, 1000.0, "um"),
+            "flip_chip": obj(&[], json!({ "gap_um": range(1.0, 100.0, "vacuum between the two chips"), "margin_um": range(200.0, 20_000.0, "rim of the die that stays uncovered"), "bump_pitch_um": range(60.0, 5000.0, "distance between ground bumps") })) })),
         "components": { "type": "array", "items": component },
+        "shapes": { "type": "object", "description": "drawings for parts of kind shape, um around their centre", "additionalProperties": obj(&["etch"], json!({
+            "source": text, "etch": { "type": "array", "description": "polygons where the metal is removed", "minItems": 1, "items": { "type": "array", "minItems": 3, "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 } } },
+            "pins": { "type": "array", "maxItems": 8, "items": obj(&["p", "x", "y", "dir"], json!({ "p": { "enum": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8"] }, "x": { "type": "number" }, "y": { "type": "number" }, "dir": { "enum": [0, 90, 180, 270] } })) } })) },
         "wires": { "type": "array", "items": obj(&["id", "a", "b"], json!({ "id": id, "a": pin, "b": pin, "path": { "type": "array", "description": "waypoints in um; leave out for automatic routing", "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 } } })) },
         "system": obj(&["physical_qubits", "wiring", "gate_error", "logical_error"], json!({ "physical_qubits": { "type": "integer", "minimum": 1, "maximum": 100_000_000 }, "wiring": { "enum": ["direct", "multiplexed", "cryo_cmos"] }, "gate_error": range(1e-7, 0.5, "of a two-qubit gate"), "logical_error": range(1e-30, 0.5, "per logical qubit and round") }))
     }));

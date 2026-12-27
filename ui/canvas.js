@@ -2,7 +2,7 @@
 import { S, comp, param, entry, process } from '/state.js';
 
 export const ROLE = { feedline: '--primary', readout: '--teal', drive: '--series2', flux: '--purple', coupler: '--pink', optical: '--danger', transport: '--lemon', other: '--gray' };
-const NOMINAL = { xmon: [190, 190], pocket: [290, 180], resonator: [290, 260], launchpad: [170, 190], bump: [60, 60], jj_test: [160, 420], mark: [70, 70], coupler: [190, 190], fluxonium: [190, 160], cat_qubit: [190, 190], spin_array: [80, 60], donor: [60, 60], tetron: [60, 40], ion_trap: [400, 200], atom_array: [120, 120], color_center: [60, 60], photon_source: [40, 40], pair_source: [90, 80], mzi: [200, 40], snspd: [70, 50], grating: [40, 20], transducer: [80, 60], control_cpu: [750, 750], pulse_driver: [600, 600], digitizer: [600, 600] };
+const NOMINAL = { xmon: [190, 190], pocket: [290, 180], resonator: [290, 260], launchpad: [170, 190], bump: [60, 60], concentric: [270, 270], capacitor: [90, 45], shape: [100, 100], jj_test: [160, 420], mark: [70, 70], coupler: [190, 190], fluxonium: [190, 160], cat_qubit: [190, 190], spin_array: [80, 60], donor: [60, 60], tetron: [60, 40], ion_trap: [400, 200], atom_array: [120, 120], color_center: [60, 60], photon_source: [40, 40], pair_source: [90, 80], mzi: [200, 40], snspd: [70, 50], grating: [40, 20], transducer: [80, 60], control_cpu: [750, 750], pulse_driver: [600, 600], digitizer: [600, 600] };
 export const LAYERS = [['etch', 'Base metal'], ['wires', 'Wire colours'], ['junctions', 'Junctions'], ['devices', 'Device layers'], ['bridges', 'Airbridges'], ['bumps', 'Bumps'], ['marks', 'Marks'], ['labels', 'Names'], ['pins', 'Pins']];
 
 export class View {
@@ -54,7 +54,7 @@ export class View {
     const all = (list) => { const p = new Path2D(); (list || []).forEach(r => ring(p, r)); return p; };
     const etch = new Path2D(); S.geo.etch.forEach(s => s.forEach(r => ring(etch, r)));
     const e = S.geo.extra;
-    this.optional = process().layers.filter(l => e[l.purpose]?.length && !BASIC.has(l.purpose)).map(l => ({ p: all(e[l.purpose]), color: l.color, line: l.purpose === 'chiplet' }));
+    this.optional = process().layers.filter(l => e[l.purpose]?.length && !BASIC.has(l.purpose)).map(l => ({ p: all(e[l.purpose]), color: l.color, line: l.purpose === 'chiplet' || l.purpose === 'cap_outline' }));
     this.paths = { etch, bottom: all(e.jj_bottom), top: all(e.jj_top), pad: all(e.bridge_pad), span: all(e.bridge_span), bump: all(e.bump_pad), mark: all(e.mark) };
   }
   /** Pin positions follow a component while it is dragged. */
@@ -175,5 +175,5 @@ export class View {
   }
 }
 const BASIC = new Set(['jj_bottom', 'jj_top', 'bridge_pad', 'bridge_span', 'bump_pad', 'mark']);
-const centred = (c) => c.kind === 'xmon' || c.kind === 'pocket' || c.kind === 'coupler' || entry(c.kind).modality === 'control';
+const centred = (c) => ['xmon', 'pocket', 'concentric', 'coupler'].includes(c.kind) || entry(c.kind).modality === 'control';
 const isWide = (c, r) => (centred(c) ? r[2] > 26 : r[2] > 60 && r[3] > 10);

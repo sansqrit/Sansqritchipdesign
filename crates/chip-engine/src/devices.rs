@@ -25,7 +25,7 @@ pub struct Device {
 pub fn qubit_count(c: &Component) -> usize {
     let n = |k| param(c, k).round() as usize;
     match c.kind {
-        Kind::Xmon | Kind::Pocket | Kind::Fluxonium | Kind::CatQubit | Kind::Tetron => 1,
+        Kind::Xmon | Kind::Pocket | Kind::Concentric | Kind::Fluxonium | Kind::CatQubit | Kind::Tetron => 1,
         Kind::SpinArray => n("dots"),
         Kind::Donor => n("donors"),
         Kind::IonTrap => n("zones") * n("ions"),

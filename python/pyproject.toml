@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sansqrit-chip"
+version = "0.1.0"
+description = "Build quantum chips from Python with the Sansqrit Chip program"
+requires-python = ">=3.9"
+license = { text = "Apache-2.0" }
+
+[tool.setuptools]
+packages = ["sansqrit_chip"]

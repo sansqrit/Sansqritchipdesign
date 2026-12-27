@@ -45,12 +45,26 @@ pub struct Line {
 }
 
 /// w and g in metres. Formulas: Göppl et al. eqs 2 to 5; kinetic term: surface reactance with the Collins/Gao CPW geometry factors.
-pub fn cpw(w: f64, g: f64, er: f64, film: Film, t: f64) -> Line {
+pub fn cpw(w: f64, g: f64, er: f64, film: Film, t: f64) -> Line { cpw_covered(w, g, er, None, film, t) }
+/// The same line with a grounded chip at the height `cover` (m) above it. The upper half-space becomes a strip of that height,
+/// which conformal mapping turns into another elliptic modulus (Simons, Coplanar Waveguide Circuits, 2001, section 2.2.3). The
+/// kinetic term keeps the current distribution of the open line.
+pub fn cpw_covered(w: f64, g: f64, er: f64, cover: Option<f64>, film: Film, t: f64) -> Line {
     let k = w / (w + 2.0 * g);
     let (kk, kp) = (math::ellip_k(k), math::ellip_k((1.0 - k * k).sqrt()));
-    let eps_eff = 0.5 * (1.0 + er);
-    let c = 4.0 * EPS0 * eps_eff * kk / kp;
-    let lm = MU0 / 4.0 * kp / kk;
+    let below = kk / kp;
+    let above = cover.map_or(below, |h| {
+        // tanh(a) / tanh(b); the complementary modulus is computed without cancellation
+        let (a, b) = (PI * w / (4.0 * h), PI * (w + 2.0 * g) / (4.0 * h));
+        let k3 = a.tanh() / b.tanh();
+        let k3p = ((b - a).sinh() * (b + a).sinh()).sqrt() / (b.sinh() * a.cosh());
+        // K(k) for k near 1 from its complement
+        let big = |k: f64, kc: f64| if kc < 1e-6 { (4.0 / kc.max(1e-300)).ln() } else { math::ellip_k(k) };
+        big(k3, k3p) / big(k3p, k3)
+    });
+    let eps_eff = (above + er * below) / (above + below);
+    let c = 2.0 * EPS0 * (above + er * below);
+    let lm = MU0 / (2.0 * (above + below));
     let d = film.thickness_m;
     let s = w + 2.0 * g;
     // current crowding on centre strip and ground edges
@@ -80,12 +94,14 @@ pub fn quarter_wave_cap(line: &Line, len: f64, cl: f64, f: f64) -> f64 {
 }
 
 /// Voltage coupling coefficient C12/sqrt(C11 C22) of two parallel CPWs with a ground strip `web` between them.
-pub fn cpw_pair_coupling(w: f64, g: f64, web: f64, er: f64) -> f64 {
+/// Under a facing chip the electric and magnetic coefficients differ; the coupler sits at the shorted end of a resonator, where the
+/// current is largest, so the magnetic one is returned (that of the same strips without dielectric).
+pub fn cpw_pair_coupling(w: f64, g: f64, web: f64, er: f64, cover: Option<f64>) -> f64 {
     let far = 60.0 * (w + 2.0 * g);
     let s = w + 2.0 * g + web;
     let e = w / 2.0;
     let strips = [(-far, -e - g, 0), (-e, e, 1), (e + g, e + g + web, 0), (s - e, s + e, 2), (s + e + g, s + far, 0)];
-    let c = field::strips_2d(&strips, er, 50);
+    let c = field::strips_2d(&strips, if cover.is_some() { 1.0 } else { er }, cover, 50);
     -c[0][1] / (c[0][0] * c[1][1]).sqrt()
 }
 
@@ -128,6 +144,26 @@ mod tests {
         assert!((l.z0 - 49.568).abs() < 0.1, "Z0 {}", l.z0);
         let f = quarter_wave_frequency(&l, 4.42e-3, 0.0);
         assert!((f / 6.81e9 - 1.0).abs() < 0.03, "{f:e}");
+    }
+    /// Line under a facing ground plane against the numerical strip solution, and the published trend: 1 um of chip spacing near
+    /// 8 um moves a resonator by about 2 %, upwards when the chips come closer (Kosen et al. 2022, supplement 5.2).
+    #[test]
+    fn covered_line() {
+        let ideal = Film { lambda0_m: 1e-12, ..AL };
+        for h in [3.0, 8.0, 20.0, 100.0] {
+            let l = cpw_covered(10e-6, 6e-6, 11.9, Some(h * 1e-6), ideal, 0.02);
+            let s = [(-500.0, -11.0, 0), (-5.0, 5.0, 1), (11.0, 500.0, 0)];
+            let (c, air) = (field::strips_2d(&s, 11.9, Some(h), 160)[0][0], field::strips_2d(&s, 1.0, Some(h), 160)[0][0]);
+            assert!((l.c / c - 1.0).abs() < 0.03, "h {h}: C {:e} vs {c:e}", l.c);
+            let v = 1.0 / (c * MU0 * EPS0 / air).sqrt();
+            assert!((l.v / v - 1.0).abs() < 0.03, "h {h}: v {:e} vs {v:e}", l.v);
+        }
+        let open = cpw(10e-6, 6e-6, 11.9, ideal, 0.02);
+        let far = cpw_covered(10e-6, 6e-6, 11.9, Some(5e-3), ideal, 0.02);
+        assert!((far.v / open.v - 1.0).abs() < 1e-3 && (far.z0 / open.z0 - 1.0).abs() < 1e-3);
+        let v = |h: f64| cpw_covered(10e-6, 6e-6, 11.9, Some(h * 1e-6), AL, 0.02).v;
+        let shift = v(7.0) / v(8.0) - 1.0;
+        assert!((0.005..0.03).contains(&shift), "{shift}");
     }
     #[test]
     fn loaded_resonator_inverts() {

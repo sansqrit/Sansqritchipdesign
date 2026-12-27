@@ -14,17 +14,21 @@ export const live = (draw, what = ['results', 'geo']) => { draw(); return on(w =
 // ── projects ──
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'chip';
 export function newProject() {
-  const v = { name: 'My quantum chip', shape: 'grid', qubits: 9, tunable: false };
+  const v = { name: 'My quantum chip', shape: 'grid', qubits: 9, tunable: false, program: '' };
+  const prog = field('OpenQASM program', h('textarea', { class: 'input mono', rows: 7, style: 'width:100%', placeholder: 'qubit[4] q;\ncx q[0], q[3];', oninput: (e) => { v.program = e.target.value; } }), 'Qubits that interact often become neighbours. Up to 200 qubits. The result says how many swaps the program still needs.');
   const n = h('input', { class: 'input', type: 'number', min: 1, max: 2000, value: v.qubits, oninput: (e) => { v.qubits = Number(e.target.value); } });
   const count = field('Number of qubits', n, '1 to 2000. One exposure field of the demonstration process holds a chain of about 30 or a lattice of about 240 to 350.'), tune = h('label', { class: 'check' }, toggle(false, x => { v.tunable = x; }), 'Flux-tunable qubits, each with a flux line');
-  const show = () => [count, tune].forEach(e => e.classList.toggle('hidden', ['blank', 'hybrid'].includes(v.shape)));
+  prog.classList.add('hidden');
+  const show = () => { tune.classList.toggle('hidden', ['blank', 'hybrid'].includes(v.shape)); count.classList.toggle('hidden', ['blank', 'hybrid', 'program'].includes(v.shape)); prog.classList.toggle('hidden', v.shape !== 'program'); };
   modal({ title: 'New chip', body: h('div', { class: 'col gap16' }, field('Name', h('input', { class: 'input', value: v.name, maxlength: 80, oninput: (e) => { v.name = e.target.value; } })),
-    field('Start from', pick([['grid', 'Square grid'], ['heavy_hex', 'Heavy hexagon'], ['heavy_square', 'Heavy square'], ['chain', 'Chain, wired from the die edge'], ['blank', 'Empty chip, superconducting'], ['hybrid', 'Empty chip, any technology']], v.shape, x => { v.shape = x; show(); }), 'Lattices come complete: couplers, readout, control lines and collision-free frequencies. For ready-made spin, ion, atom, photonic and hybrid chips, see Examples.'), count, tune),
+    field('Start from', pick([['grid', 'Square grid'], ['heavy_hex', 'Heavy hexagon'], ['heavy_square', 'Heavy square'], ['chain', 'Chain, wired from the die edge'], ['program', 'Arrangement for my program'], ['blank', 'Empty chip, superconducting'], ['hybrid', 'Empty chip, any technology']], v.shape, x => { v.shape = x; show(); }), 'Lattices come complete: couplers, readout, control lines and collision-free frequencies. For ready-made spin, ion, atom, photonic and hybrid chips, see Examples.'), count, prog, tune),
   actions: [{ label: 'Cancel' }, { label: 'Create', kind: 'primary', onClick: async (close) => {
     if (!v.name.trim()) return toast('The chip needs a name', 'err');
     try {
       const taken = new Set((await api('projects')).map(p => p.id)); let id = slug(v.name), k = 2; while (taken.has(id)) id = slug(v.name).slice(0, 44) + '-' + k++;
-      const d = await api('template', { id, name: v.name.trim(), shape: ['blank', 'hybrid'].includes(v.shape) ? null : v.shape, hybrid: v.shape === 'hybrid', qubits: v.qubits, tunable: v.tunable });
+      const own = v.shape === 'program'; if (own && !v.program.trim()) return toast('Paste a program first', 'err');
+      const r = await api('template', { id, name: v.name.trim(), program: own ? v.program : null, shape: ['blank', 'hybrid', 'program'].includes(v.shape) ? null : v.shape, hybrid: v.shape === 'hybrid', qubits: v.qubits, tunable: v.tunable });
+      const d = own ? r.design : r; if (own) toast(`${r.two_qubit_gates} two-qubit gates, ${r.swaps} swaps needed (${r.swaps_plain_grid} on a plain lattice). Program qubit k is Q(k+1).`, 'ok', 9000);
       await api('projects/' + id, { design: d, base: null }, { method: 'PUT' }); close(); await openProject(id); location.hash = '#/design';
     } catch (e) { toast(e.message, 'err', 6000); }
   } }] });
@@ -60,8 +64,8 @@ export function physics(root, query) {
   let tab = query.get('tab') || '', sel = query.get('q');
   return live(() => {
     const a = S.analysis; if (!a) return page(root, 'Device physics', null, null, waiting());
-    const body = h('div', { class: 'page-scroll' }), views = { qubits, devices, couplings, collisions, readout }; if (!views[tab]) tab = a.qubits.length || !a.devices.length ? 'qubits' : 'devices';
-    page(root, 'Device physics', 'Predicted from the drawn shapes; measured devices scatter around these values', tag('Estimate', 'orange'), tabs([['qubits', 'Transmons', a.qubits.length], ['devices', 'Other devices', a.devices.length], ['couplings', 'Couplings', a.couplings.length], ['collisions', 'Frequencies and yield'], ['readout', 'Readout']], tab, t => { tab = t; mount(body, views[t](a)); }), body);
+    const body = h('div', { class: 'page-scroll' }), views = { qubits, devices, couplings, collisions, readout, circuit }; if (!views[tab]) tab = a.qubits.length || !a.devices.length ? 'qubits' : 'devices';
+    page(root, 'Device physics', 'Predicted from the drawn shapes; measured devices scatter around these values', tag('Estimate', 'orange'), tabs([['qubits', 'Transmons', a.qubits.length], ['devices', 'Other devices', a.devices.length], ['couplings', 'Couplings', a.couplings.length], ['collisions', 'Frequencies and yield'], ['readout', 'Readout'], ['circuit', 'Circuit']], tab, t => { tab = t; mount(body, views[t](a)); }), body);
     mount(body, views[tab](a));
   });
   function qubits(a) {
@@ -70,6 +74,21 @@ export function physics(root, query) {
       { label: 'Excited at rest', num: true, render: q => pct(q.excited_population, 2) }, { label: 'Gate error', num: true, render: q => pct(q.gate_error, 3) }, { label: 'Readout error', num: true, render: q => q.readout ? pct(q.readout.error, 2) : '–' }], a.qubits, { compact: true, onRow: show, empty: a.devices.length ? 'No transmons on this chip. See “Other devices”.' : 'No qubits on this chip yet.' });
     const first = a.qubits.find(q => q.id === sel) || a.qubits[0]; if (first) show(first);
     return [h('div', { class: 'card', style: 'max-height:320px;overflow:auto;margin-bottom:20px' }, t), box];
+  }
+  function circuit() {
+    const box = h('div', waiting()), design = S.design;
+    api('circuit', { design }).then(c => {
+      const ff = (v) => (v * 1e15).toFixed(Math.abs(v) < 1e-15 ? 3 : 2);
+      const part = c.parts.find(p => p.id === sel) || c.parts[0], out = h('div');
+      const show = (p) => { sel = p.id; const j = p.junction; mount(out, h('h2', { style: 'margin-bottom:12px' }, p.id, ' ', h('span', { class: 'muted', style: 'font-weight:400' }, entry(p.kind).name)), h('div', { class: 'cd-two' },
+        card('Capacitances in fF', h('div', { style: 'overflow:auto' }, table([{ label: '', render: r => h('b', r.n) }, { label: 'to ground', num: true, render: r => ff(p.mutual_f[r.i][r.i]) }, ...p.nodes.map((n, k) => ({ label: 'to ' + n, num: true, render: r => k === r.i ? '–' : ff(p.mutual_f[r.i][k]) }))], p.nodes.map((n, i) => ({ n, i })), { compact: true })), h('p', { class: 'small muted' }, `Changed by ${pct(p.mesh_change)} in the last mesh refinement, before extrapolation.`)),
+        j ? card('Junction', h('dl', { class: 'kv' }, [['Between', `${j.from} and ${j.to}`], ['Critical current', eng(j.ic_a, 'A')], ['EJ', eng(j.ej_hz, 'Hz', 4)], ['Inductance', eng(j.lj_h, 'H')], j.shunt_h && ['Shunt inductance', eng(j.shunt_h, 'H')], ['Total capacitance', eng(p.c_sigma_f, 'F', 4)], ['EC', eng(p.ec_hz, 'Hz', 4)]].filter(Boolean).flatMap(([k, v]) => [h('dt', k), h('dd', v)]))) : null)); };
+      mount(box, h('div', { class: 'row', style: 'margin-bottom:12px' }, h('span', { class: 'muted grow' }, `The chip as an electrical circuit. Lines have ${c.z0_ohm.toFixed(1)} Ω.`), btn('SPICE netlist', { icon: 'download', onClick: async () => { try { download(S.design.project_id + '.cir', await api('netlist', { design: S.design }, { raw: true })); } catch (e) { toast(e.message, 'err', 6000); } } })),
+        c.parts.length ? [h('div', { class: 'card', style: 'max-height:260px;overflow:auto;margin-bottom:20px' }, table([{ label: 'Part', render: p => h('b', p.id) }, { label: 'Type', render: p => entry(p.kind).name }, { label: 'Pieces of metal', num: true, render: p => p.nodes.length }, { label: 'Total capacitance', num: true, render: p => p.c_sigma_f ? eng(p.c_sigma_f, 'F') : '–' }, { label: 'Junction inductance', num: true, render: p => p.junction ? eng(p.junction.lj_h, 'H') : '–' }], c.parts, { compact: true, onRow: show })), out] : empty('chip', 'No parts with solved capacitances', 'Transmons, couplers, finger capacitors and own shapes appear here.'),
+        c.resonators.length ? h('div', { class: 'card', style: 'margin-top:20px' }, table([{ label: 'Resonator', render: r => h('b', r.id) }, { label: 'Frequency', num: true, render: r => eng(r.f_hz, 'Hz', 5) }, { label: 'L', num: true, render: r => eng(r.l_h, 'H') }, { label: 'C', num: true, render: r => eng(r.c_f, 'F') }, { label: 'Impedance', num: true, render: r => eng(r.z_ohm, 'Ω') }], c.resonators, { compact: true })) : null);
+      if (part) show(part);
+    }).catch(e => mount(box, alertBox('err', e.message)));
+    return box;
   }
   function devices(a) {
     const box = h('div'), f = (k, u, d) => x => x.model ? eng(x.model[k], u, d) : '–', p = (k, d) => x => x.model ? pct(x.model[k], d) : '–';
@@ -158,7 +177,7 @@ export function fabrication(root) {
           h('div', { class: 'row' }, btn('Export .sqc', { icon: 'download', onClick: () => exportSqc(S.design.project_id) }), btn('Export package', { icon: 'download', kind: 'primary', disabled: open.length > 0, onClick: exportZip }), h('span', { class: 'small muted' }, `Mask file ${fmtBytes(info.gds_bytes)}`)), h('div', { class: 'small muted mono', style: 'overflow-wrap:anywhere' }, 'layout.gds sha256 ' + info.gds_sha256))),
         card('Conditions', info.gates.map((g, i) => h('div', { class: ['cd-gate', g.ok ? 'ok' : 'no'] }, icon(g.ok ? 'check' : i < need ? 'x' : 'dot'), h('div', h('b', g.name), h('div', { class: 'small muted' }, g.detail + (i >= need && !g.ok ? ' (needed for submission)' : '')))))),
         card(`Wafer: ${info.wafer.sites.length} dies`, wafer(info.wafer)),
-        card('In the package', h('dl', { class: 'kv' }, [['layout.gds', 'mask data, 1 nm grid'], ['layers.lyp, layer_map.csv', 'layer colours for KLayout, layer numbers and polarity'], ['junctions.csv', 'size, critical current and expected resistance of every junction'], ['pads.csv', 'bond or bump list with signals'], ['wafer_map.csv, traveler.md', 'die positions and process steps'], ['reports/', 'rule checks, device analysis, release conditions'], ['sparameters/*.s2p', 'expected feedline response for the network analyser'], ['device_profile.json', 'predicted qubits for circuit simulators'], ['chip.sqc', 'the whole chip in one file, to open it here again'], ['design.json, process.json', 'everything needed to rebuild the layout'], ['manifest.json', 'stage and SHA-256 of each file']].flatMap(([a, b]) => [h('dt', { class: 'mono' }, a), h('dd', b)]))),
+        card('In the package', h('dl', { class: 'kv' }, [['layout.gds', 'mask data, 1 nm grid'], ['circuit.cir', 'the chip as a SPICE netlist'], ['layers.lyp, layer_map.csv', 'layer colours for KLayout, layer numbers and polarity'], ['junctions.csv', 'size, critical current and expected resistance of every junction'], ['pads.csv', 'bond or bump list with signals'], ['wafer_map.csv, traveler.md', 'die positions and process steps'], ['reports/', 'rule checks, device analysis, release conditions'], ['sparameters/*.s2p', 'expected feedline response for the network analyser'], ['device_profile.json', 'predicted qubits for circuit simulators'], ['chip.sqc', 'the whole chip in one file, to open it here again'], ['design.json, process.json', 'everything needed to rebuild the layout'], ['manifest.json', 'stage and SHA-256 of each file']].flatMap(([a, b]) => [h('dt', { class: 'mono' }, a), h('dd', b)]))),
         card('Check a package', h('p', 'Confirms that no file changed since release and that the mask file follows from the design inside.'), checkForm())));
   }
   async function exportZip(e) {
@@ -212,6 +231,13 @@ New here? The [tutorials](#/learn) walk through real chips, and [Examples](#/lib
 4. **Checks**: fix anything red. A click on a finding shows it on the chip.
 5. **Emulator**: run programs with the predicted noise, and change the temperature.
 6. **Fabrication**: export the package with mask data and reports.
+
+## More ways to build
+- **From a program**: *New chip*, *Arrangement for my program*, paste OpenQASM. Qubits that interact often become neighbours.
+- **Own shape**: double-click it in the Designer and choose a GDSII file. Lines that reach the edge of the drawing become pins.
+- **Flip chip**: click the empty chip and switch it on. Bond pads must stay in the uncovered rim.
+- **Circuit**: *Device physics*, tab *Circuit*, lists capacitances and junctions and writes a SPICE netlist.
+- **Palace**: select a qubit, coupler, capacitor or own shape and press *Export for Palace* for a finite-element mesh.
 
 ## Mouse and keyboard
 | Action | How |

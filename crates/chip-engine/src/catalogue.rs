@@ -54,7 +54,7 @@ impl Draw {
         Draw { d }
     }
     fn put(&mut self, id: &str, kind: Kind, x: f64, y: f64, rot: i32, p: &[(&str, f64)]) {
-        self.d.components.push(Component { id: id.into(), kind, x, y, rot, params: p.iter().map(|(k, v)| (k.to_string(), *v)).collect() });
+        self.d.components.push(Component { id: id.into(), kind, x, y, rot, shape: None, params: p.iter().map(|(k, v)| (k.to_string(), *v)).collect() });
     }
     fn wire(&mut self, a: &str, b: &str) {
         let r = |s: &str| { let (c, p) = s.split_once('.').expect("component.pin"); PinRef { c: c.into(), p: p.into() } };

@@ -24,12 +24,17 @@ export const entry = (kind) => S.lib.components.find(e => e.kind === kind);
 export const param = (c, key) => c.params[key] ?? entry(c.kind).params.find(p => p.key === key).default;
 export const comp = (id) => S.design.components.find(c => c.id === id);
 /** Transmons: the qubits whose wiring the designer can complete by itself. */
-export const isQubit = (c) => c.kind === 'xmon' || c.kind === 'pocket';
+export const isQubit = (c) => ['xmon', 'pocket', 'concentric'].includes(c.kind);
 const COUNT = { spin_array: ['dots'], donor: ['donors'], ion_trap: ['zones', 'ions'], atom_array: ['columns', 'rows'] };
 export const qubitCount = (c) => !entry(c.kind).holds_qubits ? 0 : c.kind === 'color_center' ? 1 + Math.round(param(c, 'nuclei')) : (COUNT[c.kind] || []).reduce((n, k) => n * Math.round(param(c, k)), 1);
 /** What a pin carries: metal, light or ions. Only equal pins connect. */
 export const carries = (c, pin) => { const e = entry(c.kind); return e.carries[e.pins.findIndex(p => p[0] === pin)]; };
-export const HYBRID = 'sansqrit-demo-hybrid';
+export const HYBRID = 'sansqrit-demo-hybrid', FLIP = 'sansqrit-demo-flip';
+/** Move to a bundled process that has the layers a new part or option needs. Processes of the user stay as they are. */
+export function useProcess(d, id) {
+  if (d.process.id === id || !['sansqrit-demo-al', HYBRID].includes(d.process.id)) return false;
+  const p = S.lib.processes.find(x => x.id === id); d.technology = 'hybrid'; d.process = { id: p.id, revision: p.revision }; return true;
+}
 export const MODALITY = { superconducting: 'Superconducting', support: 'Bumps, pads and marks', spin: 'Spins in silicon', topological: 'Topological', ion: 'Trapped ions', atom: 'Neutral atoms', defect: 'Diamond defects', photonic: 'Photonic and quantum LED', control: 'Cold control electronics', hybrid: 'Hybrid' };
 /** Kelvin, as a person would say it. */
 export const kelvin = (t) => t < 1 ? Number((t * 1000).toPrecision(3)) + ' mK' : Number(t.toPrecision(3)) + ' K';

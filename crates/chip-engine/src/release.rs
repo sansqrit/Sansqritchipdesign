@@ -20,8 +20,8 @@ fn on_layer(l: &Layout, p: Purpose) -> Vec<Contour> {
     match p {
         Purpose::BaseEtch => v = geom::for_stream(&l.etch, MAX_VERTICES),
         Purpose::Die => v.push(vec![P::new(l.die[0], l.die[1]), P::new(l.die[2], l.die[1]), P::new(l.die[2], l.die[3]), P::new(l.die[0], l.die[3])]),
-        Purpose::BridgePad => v.extend(l.bridges.iter().flat_map(|b| b.pads.iter().cloned())),
-        Purpose::BridgeSpan => v.extend(l.bridges.iter().map(|b| b.span.clone())),
+        Purpose::BridgePad => v.extend(l.bridges.iter().filter(|b| !b.flip).flat_map(|b| b.pads.iter().cloned())),
+        Purpose::BridgeSpan => v.extend(l.bridges.iter().filter(|b| !b.flip).map(|b| b.span.clone())),
         _ => {}
     }
     v
@@ -65,8 +65,9 @@ pub fn readback(d: &Design, pdk: &Pdk, l: &Layout, data: &[u8]) -> std::result::
         let got = s.layers.get(&(y.layer, y.datatype)).unwrap_or(&empty);
         let want = if p == Purpose::BaseEtch { l.etch.clone() } else { geom::union(&on_layer(l, p)) };
         let x: f64 = geom::shapes_op(&geom::union(got), &want, Rule::Xor).iter().map(geom::shape_area_um2).sum();
-        // cutting an arc for the stream snaps new points to the 1 nm grid; anything beyond that is a real difference
-        let limit = 1e-3 * got.len() as f64;
+        // cutting an arc for the stream snaps new points to the 1 nm grid, which tilts the edge there; anything beyond that is a real difference
+        let slanted = want.iter().flatten().flat_map(|c| (0..c.len()).map(move |i| (c[i], c[(i + 1) % c.len()]))).filter(|(a, b)| a.x != b.x && a.y != b.y).map(|(a, b)| (a.x as f64 - b.x as f64).hypot(a.y as f64 - b.y as f64) / 1000.0).fold(0.0, f64::max);
+        let limit = 1e-3 * got.len() as f64 * (slanted / 2.0).max(1.0);
         if x > limit { out.push(format!("{}: {x:.4} um2 differs", y.name)); }
     }
     let y = pdk.layer(Purpose::FluxHole);
@@ -231,6 +232,17 @@ fn traveler(d: &Design, pdk: &Pdk, l: &Layout, r: &Report, w: &WaferMap, stage: 
     s
 }
 
+/// Files in one archive, in the given order and without times, so that equal files give an equal archive.
+pub fn zip_of(files: &[(String, &[u8])]) -> Result<Vec<u8>> {
+    let io = |e: &dyn std::fmt::Display| ChipError::Invalid(format!("zip: {e}"));
+    let mut z = zip::ZipWriter::new(Cursor::new(vec![]));
+    let opt = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
+    for (name, data) in files {
+        z.start_file(name.as_str(), opt).map_err(|e| io(&e))?;
+        z.write_all(data).map_err(|e| io(&e))?;
+    }
+    Ok(z.finish().map_err(|e| io(&e))?.into_inner())
+}
 pub fn package(d: &Design, pdk: &Pdk, l: &Layout, r: &Report, a: &Analysis, q: &Request) -> Result<Package> {
     let stream = write_gds(d, pdk, l);
     let back = readback(d, pdk, l, &stream).map_err(ChipError::Invalid)?;
@@ -256,6 +268,7 @@ pub fn package(d: &Design, pdk: &Pdk, l: &Layout, r: &Report, a: &Analysis, q: &
         ("chip.sqc".into(), "design_contract", chip_core::sqc::Sqc::new(d.clone(), Some(pdk.clone()), None).to_text().into_bytes()),
         ("process.json".into(), "design_contract", pretty(pdk)),
         ("netlist.json".into(), "design_contract", pretty(&json!({ "wires": nets, "wire_lengths_um": l.wires.iter().map(|w| (w.id.clone(), (w.length * 1e3).round() / 1e3)).collect::<BTreeMap<_, _>>() }))),
+        ("circuit.cir".into(), "design_contract", crate::circuit::spice(d, &crate::circuit::circuit(l)).into_bytes()),
         ("layers.lyp".into(), "design_contract", lyp(pdk).into_bytes()),
         ("layer_map.csv".into(), "design_contract", csv(std::iter::once(row!["name", "layer", "datatype", "polarity", "goes_to_mask", "purpose"]).chain(pdk.layers.iter().map(|y| row![y.name, y.layer, y.datatype, y.polarity, y.mask, serde_json::to_value(y.purpose).unwrap().as_str().unwrap()])).collect())),
         ("pads.csv".into(), "design_contract", csv(pad_table(d, l))),
@@ -281,15 +294,8 @@ pub fn package(d: &Design, pdk: &Pdk, l: &Layout, r: &Report, a: &Analysis, q: &
         m["approval_reference"] = json!(q.approval_reference.trim());
         if q.stage == Stage::FoundryAccepted { m["foundry_receipt_reference"] = json!(q.foundry_receipt_reference.trim()); }
     }
-    let io = |e: &dyn std::fmt::Display| ChipError::Invalid(format!("zip: {e}"));
-    let mut z = zip::ZipWriter::new(Cursor::new(vec![]));
-    let opt = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
-    let head = ("manifest.json".to_string(), "", pretty(&m));
-    for (name, _, data) in std::iter::once(&head).chain(&files) {
-        z.start_file(name.as_str(), opt).map_err(|e| io(&e))?;
-        z.write_all(data).map_err(|e| io(&e))?;
-    }
-    let zip = z.finish().map_err(|e| io(&e))?.into_inner();
+    let head = pretty(&m);
+    let zip = zip_of(&std::iter::once(("manifest.json".to_string(), head.as_slice())).chain(files.iter().map(|f| (f.0.clone(), f.2.as_slice()))).collect::<Vec<_>>())?;
     Ok(Package { zip, manifest: m, files: files.iter().map(|f| (f.0.clone(), f.2.len())).collect() })
 }
 mod erased {

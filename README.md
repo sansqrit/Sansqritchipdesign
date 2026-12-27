@@ -13,6 +13,9 @@ mask data with the evidence a foundry needs. Written in Rust; one program, every
   diamond, photonics with a quantum LED, and control electronics with a RISC-V processor
 - **31 real chips and concepts to open and change**: IBM, Google, Microsoft, Intel, Amazon, Quantinuum, QuEra, PsiQuantum, IQM, USTC,
   QuTech and others, from 2 qubits to a plan for 100,000
+- **Your own shapes**: import a GDSII mask, and the program finds the pins and computes the capacitances
+- **Flip chip**: a grounded chip face down over yours, with indium bumps, included in the field solution
+- **A chip for your program**: give an OpenQASM program and get an arrangement that needs few swaps
 - **An emulator**: run OpenQASM programs, lab measurements and RISC-V control programs on your design, change the temperature, switch
   noise sources on and off, and watch the qubits step by step
 - **Physics from the drawing**: frequency, couplings, readout, T1, T2, gate errors, heat, superconductors, light
@@ -34,7 +37,7 @@ companies have not reviewed or endorsed them. [examples/README.md](examples/READ
 ## Contents
 
 [Quick start](#quick-start) · [First steps](#first-steps) · [The pages](#the-pages) · [Components](#components) · [Examples](#examples) ·
-[Emulator](#emulator) · [Files](#files-sqc) · [Command line](#command-line) · [From design to foundry](#from-design-to-foundry) ·
+[Emulator](#emulator) · [Files](#files-sqc) · [Command line](#command-line) · [Python](#python) · [From design to foundry](#from-design-to-foundry) ·
 [Your own process](#using-your-own-process) · [Architecture](#architecture) · [HTTP interface](#http-interface) · [Accuracy](#accuracy) ·
 [Limits](#limits) · [Development](#development) · [Roadmap](#roadmap) · [Sources](#sources)
 
@@ -104,6 +107,16 @@ The **Tutorials** page teaches everything step by step. In short, a two-qubit ch
 A resonator snaps to a feedline when you drop it near one. Dragging a feedline takes its resonators along. Wires are routed again whenever
 something moves; *Edit waypoints* fixes a route by hand.
 
+### Import a shape, cover the chip, start from a program
+
+- **Own shape.** Double-click *Own shape* and choose a GDSII file. Pick the cell, the layer, and whether it shows metal or gaps. Lines that reach the
+  edge of the drawing become pins `p1` to `p8`. The drawing is stored in the design, so the `.sqc` file is complete.
+- **Flip chip.** Click the empty chip and switch on *Flip chip*. Bond pads must stay in the uncovered rim. Lines then cross over the facing
+  chip instead of on airbridges, and all capacitances and line impedances include the ground above.
+- **From a program.** *New chip*, start from *Arrangement for my program*, paste OpenQASM. Up to 200 qubits. Program qubit *k* is chip qubit *Q(k+1)*.
+- **Circuit.** *Device physics*, tab *Circuit*, shows every capacitance and inductance and writes a SPICE netlist.
+- **Palace.** A qubit, coupler, capacitor or own shape has *Export for Palace*: mesh and configuration for that finite-element solver.
+
 ## The pages
 
 | Page | What it is for |
@@ -112,7 +125,7 @@ something moves; *Edit waypoints* fixes a route by hand.
 | Examples | 31 chips from around the world with their published figures and sources |
 | Tutorials | 13 lessons on real chips, with live checks |
 | Designer | Drag and drop, wiring, parameters, live summary |
-| Device physics | Every qubit and device with what limits it; pulse simulator; flux tuning; couplings; frequency collisions and yield; feedline spectrum |
+| Device physics | Every qubit and device with what limits it; pulse simulator; flux tuning; couplings; frequency collisions and yield; feedline spectrum; equivalent circuit |
 | Emulator | Programs, lab measurements, temperature sweep, RISC-V controller, light, superconductor |
 | Cooling | Cooling methods, refrigerator stages and wiring, cool-down |
 | Whole machine | Chips, lines, heat, refrigerators and error-corrected qubits for a large machine |
@@ -134,7 +147,7 @@ Work is saved automatically. If the same chip is open in two windows, the older 
 
 | Technology | Parts |
 |---|---|
-| Superconducting | Xmon and pocket transmon, fluxonium, cat qubit, tunable coupler, readout resonator, feedline, junction test array |
+| Superconducting | Xmon, pocket and concentric transmon, finger capacitor, own shape from a mask file, fluxonium, cat qubit, tunable coupler, readout resonator, feedline, junction test array |
 | Spins in silicon | Spin qubit array (silicon or germanium), phosphorus donors |
 | Topological | Majorana tetron |
 | Trapped ions, neutral atoms, diamond | Surface ion trap, atom array, NV centre |
@@ -217,6 +230,10 @@ The same engine works without the browser.
 | `check DESIGN [--process FILE] [--json]` | Run all rule and connection checks |
 | `analyze DESIGN [--process FILE] [--json]` | Predict the device |
 | `emulate DESIGN [PROGRAM.qasm\|bell\|ghz ...] [--shots N] [--temperature K] [--json]` | Run a program on the chip |
+| `arrange PROGRAM.qasm OUT.sqc [--tunable] [--name NAME] [--json]` | Write a chip arranged for a program |
+| `shape FILE.gds [DESIGN OUT --layer N --datatype N --cell NAME --metal --id ID --x X --y Y]` | List the layers of a mask file, or place one as a part |
+| `circuit DESIGN [--json] [--spice FILE]` | Capacitances, junctions, resonators and lines; SPICE netlist |
+| `palace DESIGN PART OUT.zip [--cell 3]` | Mesh and configuration of one part for Palace |
 | `export DESIGN OUT.zip [--process FILE] [--stage ...]` | Write the release package |
 | `verify-package ZIP` | Check digests and rebuild the layout from the design inside |
 | `convert IN OUT` | Convert between `.sqc` and a bare design in `.json` |
@@ -243,6 +260,21 @@ Exit codes: 0 success, 1 rule errors, 2 invalid input or refused release. An exa
 
 ```powershell
 .\target\release\sansqrit-chip.exe verify-package my-chip.zip
+```
+
+## Python
+
+The package in [python/](python/README.md) builds chips from scripts and notebooks. It needs Python 3.9 or later, no other packages, and the built program.
+
+```python
+from sansqrit_chip import Chip, sweep
+
+chip = Chip("pair", width=5000, height=4000)
+a = chip.add("xmon", 1900, 2000, f01_ghz=4.9)
+b = chip.add("xmon", 3000, 2000, f01_ghz=5.05)
+chip.connect(a["e"], b["w"])
+print(chip.analyze()["couplings"][0]["j_hz"])
+chip.save("pair.sqc")
 ```
 
 ## From design to foundry
@@ -275,6 +307,7 @@ The tool records these references; it cannot verify them, and it never contacts 
 | `junctions.csv` | Size, critical current and expected room-temperature resistance of each junction |
 | `pads.csv`, `wafer_map.csv`, `traveler.md` | Bond or bump list, die positions, process steps |
 | `chip.sqc` | The design with its process, to open again in this program |
+| `circuit.cir` | Lumped circuit as a SPICE netlist |
 | `netlist.json`, `design.json`, `process.json` | Connections, and everything needed to rebuild the layout |
 | `device_profile.json`, `sparameters/*.s2p` | Predicted device for circuit simulators and for the network analyser |
 | `reports/` | Rule checks, device analysis, release conditions |
@@ -282,8 +315,9 @@ The tool records these references; it cannot verify them, and it never contacts 
 
 ## Using your own process
 
-Copy [pdk/sansqrit-demo-al.json](pdk/sansqrit-demo-al.json) (superconducting) or
-[pdk/sansqrit-demo-hybrid.json](pdk/sansqrit-demo-hybrid.json) (with layers for all technologies), change it, check it, and import it on the Process page.
+Copy [pdk/sansqrit-demo-al.json](pdk/sansqrit-demo-al.json) (superconducting),
+[pdk/sansqrit-demo-hybrid.json](pdk/sansqrit-demo-hybrid.json) (with layers for all technologies) or
+[pdk/sansqrit-demo-flip.json](pdk/sansqrit-demo-flip.json) (also with indium bumps and a facing chip), change it, check it, and import it on the Process page.
 
 ```powershell
 .\target\release\sansqrit-chip.exe process pdk/sansqrit-demo-al.json
@@ -340,6 +374,7 @@ Principles:
 | `examples/` | Example designs, with sources and disclaimer |
 | `start.cmd`, `start.sh`, `start.command` | Starters for Windows, Linux and macOS |
 | `assets/`, `tools/` | Icon; scripts that draw it and write `examples/README.md` |
+| `python/` | Python package |
 | `verification/` | Independent comparison in Python |
 | `docs/` | [Physics](docs/PHYSICS.md), [validation](docs/VALIDATION.md), [file format](docs/SQC_FORMAT.md), [components](docs/COMPONENTS.md), [plan](docs/PLAN.md) |
 | `projects/` | Your chips (not in git): `design.json`, `revisions/`, installed processes in `_pdk/`, deleted chips in `_trash/` |
@@ -353,7 +388,10 @@ For scripts. Changes need the header `X-Sansqrit: 1`. Errors come back as `{"err
 | `/api/library` | GET | Components, parameters, processes |
 | `/api/build` `/api/check` `/api/analyze` | POST `{design}` | Polygons, findings, predictions |
 | `/api/tuning` `/api/pulse` | POST `{design, qubit, pulse}` | Flux curve, driven qubit |
-| `/api/assign` `/api/template` | POST | Choose frequencies, create a lattice |
+| `/api/assign` `/api/template` | POST | Choose frequencies, create a lattice, or an arrangement when `program` is given |
+| `/api/circuit` `/api/netlist` | POST `{design}` | Equivalent circuit, SPICE netlist |
+| `/api/palace` | POST `{design, qubit, cell_um}` | Mesh and configuration of one part |
+| `/api/mask` | POST, GDSII file | Cells and layers; `/api/mask/CELL/LAYER/DATATYPE/etch` (or `metal`) returns one as a drawing |
 | `/api/gates` `/api/export` `/api/gds` | POST `{design, release}` | Release conditions, package, mask file |
 | `/api/check-package` `/api/process` | POST | Check a package, install a process |
 | `/api/projects`, `/api/projects/ID`, `/api/projects/ID/revisions` | GET, PUT, POST, DELETE | Stored chips |
@@ -366,13 +404,15 @@ For scripts. Changes need the header `X-Sansqrit: 1`. Errors come back as `{"err
 
 ## Accuracy
 
-The results were compared with KLayout, gdstk, scqubits, QuTiP, two separate field solvers and published yields. A selection:
+The results were compared with KLayout, gdstk, scqubits, QuTiP, three separate field solvers and published yields. A selection:
 
 | Quantity | Difference |
 |---|---|
 | Mask areas and connections (KLayout, gdstk) | none |
 | Qubit frequency (scqubits) | below 1e-13 |
 | Qubit capacitance (3D finite differences) | 0.2 % |
+| Capacitances of Xmon, concentric transmon and finger capacitor, open and under a facing chip (finite elements) | up to 3.6 % |
+| Finger capacitors of Göppl et al. (published simulation) | 1 to 12 % too small |
 | Readout shift (exact diagonalisation in QuTiP) | 1.3 % |
 | Collision-free heavy-hexagon chips (Hertzberg et al.) | 69, 34, 10 % here; 70, 33, 8 % published |
 | Fluxonium frequency (scqubits) | below 1e-11 |
@@ -397,7 +437,10 @@ about 3 seconds. A first complete check of that chip from the command line takes
 - In the reconstructions of large IBM, Google and USTC chips, tunable couplers between qubits are replaced by fixed lines.
 - The plan for a whole machine counts chips, heat and lines. It does not model the links between chips.
 - Control processor, driver and digitizer are outlines for dies you supply.
-- Field solutions are quasi-static. No package modes, no coupling between distant lines, no carrier chip above the die.
+- Field solutions are quasi-static. No package modes, no coupling between distant lines.
+- The facing chip of a flip-chip design is a plain grounded plane: nothing can be drawn on it, and bumps are not part of the field solution.
+- An own shape gives capacitances only. It has no junction, so it is not a qubit in the analysis.
+- The export for Palace was checked with a small finite-element program in `verification/`, not with Palace itself.
 - One die must fit one exposure field. With the demonstration rules that is a chain of about 30 qubits, or a lattice of about 240
   (heavy hexagon) to 350 (grid). Larger designs can be drawn, and the size check reports them.
 - Yield counts frequency collisions of transmons only. Broken junctions and other defects are not included.
@@ -426,6 +469,8 @@ cargo run --release -p chip-engine --example yields
 
 To add a component, follow the steps in [AGENTS.md](AGENTS.md). The palette, the inspector, the schema and the command line pick it up.
 
+The Python package has its own tests: `python -m unittest discover python/tests`.
+
 The suite takes several minutes. `docs/COMPONENTS.md` and `docs/sqc.schema.json` are written by the program, and a test fails when they are out of date.
 
 `.gitignore` leaves out build results, your chips in `projects/`, and ZIP packages. Never commit a foundry's process file to a public repository.
@@ -433,8 +478,8 @@ The suite takes several minutes. `docs/COMPONENTS.md` and `docs/sqc.schema.json`
 ## Roadmap
 
 1. Import of measured data, to replace the typical loss values and compare prediction with device
-2. Export to full-wave solvers, and import of their results
-3. Flip-chip stacks with carrier chip and through-silicon vias
+2. Import of results from full-wave solvers, and export of whole chips to them
+3. Circuits on the facing chip, and through-silicon vias
 4. Tunable couplers in the large lattices, and crosstalk and leakage in the emulator
 5. OASIS output and foundry rule decks run directly in KLayout
 
@@ -443,12 +488,13 @@ The suite takes several minutes. `docs/COMPONENTS.md` and `docs/sqc.schema.json`
 Models and numbers: [Göppl et al.](https://arxiv.org/abs/0807.4094) (coplanar lines), [Koch et al.](https://arxiv.org/abs/cond-mat/0703002) (transmon),
 [Hertzberg et al.](https://arxiv.org/abs/2009.00781) (frequency collisions), [Krinner et al.](https://arxiv.org/abs/1806.07862) (cryostat),
 [Qiao et al.](https://arxiv.org/abs/2604.11379) (design rules), [SQuADDS](https://arxiv.org/abs/2312.13483) (measured designs),
-[Wong et al.](https://arxiv.org/abs/2611.40118) (worked example).
+[Wong et al.](https://arxiv.org/abs/2611.40118) (worked example), [Kosen et al.](https://arxiv.org/abs/2112.02717) (flip chip).
 
 Each example names the publications behind it, and [docs/PHYSICS.md](docs/PHYSICS.md) lists the source of each model. Company and product names belong
 to their owners, who have not reviewed or endorsed this project.
 
 Related tools worth knowing: [Quantum Metal](https://pypi.org/project/quantum-metal), [KQCircuits](https://github.com/iqm-finland/KQCircuits),
+[EDA-Q](https://github.com/Q-transmon-xmon/EDA-Q) ([compared here](docs/COMPARISON_EDA-Q.md); several features were added after that comparison, written anew),
 [KLayout](https://www.klayout.de), [scqubits](https://github.com/scqubits/scqubits), [Palace](https://github.com/awslabs/palace).
 
 License: Apache-2.0, see [LICENSE](LICENSE).

@@ -48,7 +48,11 @@ pub enum Kind {
     Bump,
     JjTest,
     Mark,
+    /// Shape that the user brought along; its outline is in `Design::shapes`.
+    Shape,
     // more superconducting circuits
+    Concentric,
+    Capacitor,
     Coupler,
     Fluxonium,
     CatQubit,
@@ -75,7 +79,7 @@ pub enum Kind {
 impl Kind {
     /// Transmon whose frequency the user chooses.
     pub fn is_qubit(self) -> bool {
-        matches!(self, Kind::Xmon | Kind::Pocket)
+        matches!(self, Kind::Xmon | Kind::Pocket | Kind::Concentric)
     }
     /// Shares the cross-shaped cell.
     pub fn is_cross(self) -> bool {
@@ -91,7 +95,7 @@ impl Kind {
     pub fn modality(self) -> &'static str {
         use Kind::*;
         match self {
-            Xmon | Pocket | Resonator | Feedline | JjTest | Coupler | Fluxonium | CatQubit => "superconducting",
+            Xmon | Pocket | Resonator | Feedline | JjTest | Shape | Concentric | Capacitor | Coupler | Fluxonium | CatQubit => "superconducting",
             SpinArray | Donor => "spin",
             Tetron => "topological",
             IonTrap => "ion",
@@ -114,6 +118,9 @@ pub struct Component {
     pub y: f64,
     #[serde(default)]
     pub rot: i32,
+    /// Name of the drawing, for parts of kind `shape`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shape: Option<String>,
     /// Only values that differ from the library default need to be present.
     #[serde(default)]
     pub params: BTreeMap<String, f64>,
@@ -185,10 +192,51 @@ pub struct Options {
     pub cpw_width: f64,
     pub cpw_gap: f64,
     pub bend_radius: f64,
+    /// Second chip that faces this one.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub flip_chip: Option<FlipChip>,
+}
+/// A grounded chip lies face down over the inner part of the die, held at a distance by indium bumps.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct FlipChip {
+    /// Vacuum between the two metal faces.
+    pub gap_um: f64,
+    /// Rim of the die that stays uncovered, for bond pads.
+    pub margin_um: f64,
+    /// Distance between ground bumps.
+    pub bump_pitch_um: f64,
+}
+impl Default for FlipChip {
+    fn default() -> Self { FlipChip { gap_um: 8.0, margin_um: 760.0, bump_pitch_um: 300.0 } }
+}
+pub const MAX_DRAWING_UM: f64 = 10_000.0;
+pub const MAX_DRAWING_POINTS: usize = 20_000;
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DrawingPin {
+    /// p1 to p8.
+    pub p: String,
+    pub x: f64,
+    pub y: f64,
+    /// Direction in which the line leaves, degrees.
+    pub dir: i32,
+}
+/// Outline of a user's own part in the base metal, micrometres around its centre.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Drawing {
+    /// Where it comes from, such as a file name.
+    #[serde(default)]
+    pub source: String,
+    /// Polygons where the metal is removed.
+    pub etch: Vec<Vec<[f64; 2]>>,
+    #[serde(default)]
+    pub pins: Vec<DrawingPin>,
 }
 impl Default for Options {
     fn default() -> Self {
-        Options { ground_bridges: true, flux_holes: true, corner_marks: true, cpw_width: 10.0, cpw_gap: 6.0, bend_radius: 40.0 }
+        Options { ground_bridges: true, flux_holes: true, corner_marks: true, cpw_width: 10.0, cpw_gap: 6.0, bend_radius: 40.0, flip_chip: None }
     }
 }
 
@@ -208,6 +256,9 @@ pub struct Design {
     pub components: Vec<Component>,
     #[serde(default)]
     pub wires: Vec<Wire>,
+    /// Drawings used by parts of kind `shape`.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub shapes: BTreeMap<String, Drawing>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub system: Option<SystemPlan>,
 }
@@ -232,6 +283,7 @@ impl Design {
             options: Options::default(),
             components: vec![],
             wires: vec![],
+            shapes: BTreeMap::new(),
             system: None,
         }
     }
@@ -285,6 +337,23 @@ impl Design {
                 return bad(format!("{n} must be between {lo} and {hi} micrometres"));
             }
         }
+        if let Some(f) = &o.flip_chip {
+            for (n, v, lo, hi) in [("gap", f.gap_um, 1.0, 100.0), ("margin", f.margin_um, 200.0, 20_000.0), ("bump pitch", f.bump_pitch_um, 60.0, 5000.0)] {
+                if !(v.is_finite() && (lo..=hi).contains(&v)) { return bad(format!("flip chip: the {n} must be between {lo} and {hi} micrometres")); }
+            }
+            if self.die.width.min(self.die.height) - 2.0 * f.margin_um < 500.0 { return bad("flip chip: the margin leaves no room for the facing chip"); }
+        }
+        for (name, s) in &self.shapes {
+            if !valid_id(name) { return bad(format!("the drawing name '{name}' may contain only letters, digits, '-' and '_'")); }
+            let far = |v: f64| !v.is_finite() || v.abs() > MAX_DRAWING_UM;
+            if s.etch.is_empty() || s.etch.iter().any(|p| p.len() < 3) || s.etch.iter().map(|p| p.len()).sum::<usize>() > MAX_DRAWING_POINTS || s.etch.iter().flatten().flatten().any(|v| far(*v)) {
+                return bad(format!("drawing {name}: give 1 or more polygons with at least 3 corners each, {MAX_DRAWING_POINTS} corners at most, within {MAX_DRAWING_UM} um"));
+            }
+            let mut seen = HashSet::new();
+            if s.pins.iter().any(|p| far(p.x) || far(p.y) || ![0, 90, 180, 270].contains(&p.dir) || !seen.insert(&p.p)) {
+                return bad(format!("drawing {name}: every pin needs its own name, a position and a direction of 0, 90, 180 or 270"));
+            }
+        }
         let mut ids = HashSet::new();
         for c in &self.components {
             if !valid_id(&c.id) || !ids.insert(c.id.as_str()) {
@@ -298,6 +367,13 @@ impl Design {
             }
             if !hybrid && !matches!(c.kind.modality(), "superconducting" | "support") {
                 return bad(format!("{}: this component needs a design with technology '{HYBRID}'", c.id));
+            }
+            match (&c.shape, c.kind) {
+                (Some(s), Kind::Shape) if self.shapes.contains_key(s) => {}
+                (Some(s), Kind::Shape) => return bad(format!("{}: the design has no drawing '{s}'", c.id)),
+                (None, Kind::Shape) => return bad(format!("{}: name its drawing in \"shape\"", c.id)),
+                (Some(_), _) => return bad(format!("{}: only parts of kind shape have a drawing", c.id)),
+                _ => {}
             }
             if c.params.values().any(|v| !v.is_finite()) {
                 return bad(format!("{}: a parameter is not a finite number", c.id));
@@ -373,10 +449,16 @@ pub enum Purpose {
     Trench,
     Via,
     Chiplet,
+    /// Indium bump between two facing chips.
+    FlipBump,
+    /// Openings in the ground metal of the facing chip.
+    CapEtch,
+    /// Outline of the facing chip.
+    CapOutline,
 }
 impl Purpose {
-    pub const OPTIONAL: [Purpose; 13] = [Purpose::Epitaxy, Purpose::Implant, Purpose::Gate, Purpose::Barrier, Purpose::Micromagnet, Purpose::Electrode, Purpose::Waveguide,
-        Purpose::Heater, Purpose::Nanowire, Purpose::Emitter, Purpose::Trench, Purpose::Via, Purpose::Chiplet];
+    pub const OPTIONAL: [Purpose; 16] = [Purpose::Epitaxy, Purpose::Implant, Purpose::Gate, Purpose::Barrier, Purpose::Micromagnet, Purpose::Electrode, Purpose::Waveguide,
+        Purpose::Heater, Purpose::Nanowire, Purpose::Emitter, Purpose::Trench, Purpose::Via, Purpose::Chiplet, Purpose::FlipBump, Purpose::CapEtch, Purpose::CapOutline];
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -494,8 +576,12 @@ impl Pdk {
     pub fn hybrid() -> Pdk {
         Pdk::from_json(include_str!("../../../pdk/sansqrit-demo-hybrid.json")).expect("bundled process file is valid")
     }
+    /// The hybrid process plus indium bumps and the metal of a facing chip.
+    pub fn flip() -> Pdk {
+        Pdk::from_json(include_str!("../../../pdk/sansqrit-demo-flip.json")).expect("bundled process file is valid")
+    }
     pub fn bundled() -> Vec<Pdk> {
-        vec![Pdk::demo(), Pdk::hybrid()]
+        vec![Pdk::demo(), Pdk::hybrid(), Pdk::flip()]
     }
     pub fn validate(&self) -> Result<()> {
         if !valid_id(&self.id) || !valid_id(&self.revision) {
@@ -569,7 +655,7 @@ mod tests {
     #[test]
     fn round_trip_and_digest_are_stable() {
         let mut d = Design::blank("p1", "Test", 5000.0, 5000.0);
-        d.components.push(Component { id: "Q1".into(), kind: Kind::Xmon, x: 1000.1, y: 2.5, rot: 90, params: [("gap".to_string(), 20.0)].into() });
+        d.components.push(Component { id: "Q1".into(), kind: Kind::Xmon, x: 1000.1, y: 2.5, rot: 90, shape: None, params: [("gap".to_string(), 20.0)].into() });
         let j = serde_json::to_string_pretty(&d).unwrap();
         let e = Design::from_json(&j).unwrap();
         assert_eq!(d, e);
@@ -601,7 +687,7 @@ mod tests {
     fn hybrid_designs_open_the_wider_range() {
         let mut d = Design::blank_hybrid("p", "P", 5000.0, 5000.0);
         d.operating.stage_temperature_k = 300.0;
-        d.components.push(Component { id: "T1".into(), kind: Kind::IonTrap, x: 1000.0, y: 1000.0, rot: 0, params: Default::default() });
+        d.components.push(Component { id: "T1".into(), kind: Kind::IonTrap, x: 1000.0, y: 1000.0, rot: 0, shape: None, params: Default::default() });
         assert!(d.validate().is_ok());
         d.technology = TRANSMON.into();
         assert!(d.validate().is_err());
@@ -610,5 +696,21 @@ mod tests {
         assert!(Pdk::hybrid().find_layer(Purpose::Waveguide).is_some() && Pdk::demo().find_layer(Purpose::Waveguide).is_none());
         // files of earlier versions keep their digest: new fields stay out of the text while unused
         assert!(!String::from_utf8(Design::blank("p", "P", 5000.0, 5000.0).canonical()).unwrap().contains("magnetic"));
+        let mut d = Design::blank("p", "P", 5000.0, 5000.0);
+        d.components.push(Component { id: "Q1".into(), kind: Kind::Xmon, x: 1000.0, y: 1000.0, rot: 0, shape: None, params: Default::default() });
+        let t = String::from_utf8(d.canonical()).unwrap();
+        assert!(!t.contains("shape") && !t.contains("flip"), "{t}");
+    }
+    #[test]
+    fn drawings_and_facing_chips_are_checked() {
+        let mut d = Design::blank("p", "P", 5000.0, 5000.0);
+        d.components.push(Component { id: "S1".into(), kind: Kind::Shape, x: 1000.0, y: 1000.0, rot: 0, shape: Some("pad".into()), params: Default::default() });
+        assert!(d.validate().is_err());
+        d.shapes.insert("pad".into(), Drawing { source: String::new(), etch: vec![vec![[0.0, 0.0], [10.0, 0.0], [10.0, 10.0]]], pins: vec![] });
+        assert!(d.validate().is_ok());
+        d.options.flip_chip = Some(FlipChip::default());
+        assert_eq!(Design::from_json(&serde_json::to_string(&d).unwrap()).unwrap(), d);
+        d.options.flip_chip = Some(FlipChip { margin_um: 2400.0, ..Default::default() });
+        assert!(d.validate().is_err());
     }
 }

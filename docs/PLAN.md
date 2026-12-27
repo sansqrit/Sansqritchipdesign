@@ -43,12 +43,22 @@ exact mask geometry, computes the physics from that geometry, checks it, and ass
 | 11 Tutorials | 13 lessons with live checks | Every button and check driven in a real browser |
 | 12 Documents | README, format, schema, component reference, files for AI assistants | Generated files compared by a test |
 
+## Third stage: more versatile
+
+Ideas taken from a [comparison with EDA-Q](COMPARISON_EDA-Q.md) and written anew.
+
+| Phase | Scope | Exit evidence |
+|---|---|---|
+| 13 Shapes | Concentric transmon, finger capacitor, own shapes from GDSII files | Finite elements within 3.6 %; published finger capacitors within 12 % |
+| 14 Flip chip | Facing ground, indium bumps, covered lines, third demonstration process | Finite elements within 3.6 %; KLayout finds no violation |
+| 15 Tools around the design | Arrangement from a program, circuit view and SPICE netlist, export for Palace, Python package | Tests; driven in a real browser. Palace itself was not run |
+
 Decision D9: control processors use RISC-V, because Arm designs need a licence. Decision D10: other technologies get compact models with named
 sources, not device simulators.
 
 ## Not in this build
 
-Full-wave EM, package modes, FEM thermal and stress, device simulation of semiconductors and optics, flip-chip stacks, OASIS, multi-user
+Full-wave EM, package modes, FEM thermal and stress, device simulation of semiconductors and optics, circuits on the facing chip of a flip-chip stack, OASIS, multi-user
 hosting, measurement import. See the roadmap in the README.
 
 ## Sources used for numbers
@@ -56,6 +66,7 @@ hosting, measurement import. See the roadmap in the README.
 | Topic | Source |
 |---|---|
 | CPW formulas, measured resonators | Göppl et al., arXiv:0807.4094 |
+| Flip-chip gap | Kosen et al., arXiv:2112.02717 |
 | Frequency collision bounds, junction spread | Hertzberg et al., arXiv:2009.00781, Table I |
 | Refrigerator stages, line heat loads, attenuation | Krinner et al., arXiv:1806.07862, Tables 1 and 2 |
 | Design rules, process stack | Qiao et al., arXiv:2604.11379, Tables I to III (including its comparison with the CMC white paper) |

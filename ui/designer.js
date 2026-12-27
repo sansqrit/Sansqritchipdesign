@@ -1,11 +1,11 @@
 // The drag-and-drop editor: palette, canvas interaction, inspector.
-import { h, mount, btn, icon, field, toggle, toast, menu, tag, alertBox, promptDialog, spinner, modal, download } from '/vendor/ui.js';
-import { S, on, api, edit, undo, redo, select, removeSelected, comp, entry, param, isQubit, qubitCount, carries, HYBRID, MODALITY, kelvin, newId, wireAt, connect, eng, pct } from '/state.js';
+import { h, mount, btn, icon, field, toggle, toast, menu, tag, alertBox, promptDialog, spinner, modal, download, select as pick } from '/vendor/ui.js';
+import { S, on, api, edit, undo, redo, select, removeSelected, comp, entry, param, isQubit, qubitCount, carries, HYBRID, MODALITY, kelvin, newId, wireAt, connect, eng, pct, useProcess, FLIP } from '/state.js';
 import { lineChart } from '/vendor/charts.js';
 import { View, LAYERS, ROLE } from '/canvas.js';
 import { about } from '/library.js';
 
-const ICONS = { xmon: 'plus', pocket: 'layers', resonator: 'noise', feedline: 'transpile', launchpad: 'external', bump: 'dot', jj_test: 'flask', mark: 'grid', coupler: 'link', fluxonium: 'circuit', cat_qubit: 'wand', spin_array: 'step', donor: 'dot', tetron: 'compute', ion_trap: 'catalog', atom_array: 'grid', color_center: 'flask', photon_source: 'sun', pair_source: 'refresh', mzi: 'transpile', snspd: 'search', grating: 'external', transducer: 'gateway', control_cpu: 'cpu', pulse_driver: 'play', digitizer: 'gauge' };
+const ICONS = { xmon: 'plus', pocket: 'layers', concentric: 'circuit', capacitor: 'grid', shape: 'upload', resonator: 'noise', feedline: 'transpile', launchpad: 'external', bump: 'dot', jj_test: 'flask', mark: 'grid', coupler: 'link', fluxonium: 'circuit', cat_qubit: 'wand', spin_array: 'step', donor: 'dot', tetron: 'compute', ion_trap: 'catalog', atom_array: 'grid', color_center: 'flask', photon_source: 'sun', pair_source: 'refresh', mzi: 'transpile', snspd: 'search', grating: 'external', transducer: 'gateway', control_cpu: 'cpu', pulse_driver: 'play', digitizer: 'gauge' };
 const closed = new Set(['spin', 'topological', 'ion', 'atom', 'defect', 'photonic', 'control']);
 let grid = 10, clip = [];
 const snap = (v) => Math.round(v / grid) * grid;
@@ -25,7 +25,32 @@ export function snapResonator(d, c) {
   else { c.y = best.f.y + s * gap; c.x = best.f.x + best.along; c.rot = s > 0 ? 180 : 0; }
   return true;
 }
+/** Pick a mask file, then the layer that holds the shape, and place it. */
+export function importShape(x, y) {
+  const file = h('input', { type: 'file', accept: '.gds,.gds2,.gdsii,.sf' });
+  file.onchange = async () => {
+    const f = file.files[0]; if (!f) return;
+    let cells; try { cells = await api('mask', f); } catch (e) { return toast(e.message, 'err', 6000); }
+    if (!cells.length) return toast('This file has no shapes', 'err');
+    let cell = 0, layer = 0, what = 'etch';
+    const out = h('div'), draw = () => mount(out, field('Layer', pick(cells[cell].layers.map((l, i) => [i, `${l.layer}/${l.datatype}: ${l.polygons} polygons, ${l.width_um.toFixed(1)} × ${l.height_um.toFixed(1)} µm`]), layer, v => { layer = Number(v); })));
+    draw();
+    modal({ title: 'Own shape from ' + f.name, body: h('div', { class: 'col gap16' }, h('p', { class: 'small muted' }, 'The base metal of your part comes from one layer. Lines that reach the edge of the drawing become pins, and the program computes the capacitances of every piece of metal.'),
+      field('Cell', pick(cells.map((c, i) => [i, c.name]), 0, v => { cell = Number(v); layer = 0; draw(); })), out,
+      field('This layer shows', pick([['etch', 'metal that is removed (gaps)'], ['metal', 'metal that stays']], what, v => { what = v; }))),
+    actions: [{ label: 'Cancel' }, { label: 'Place on the chip', kind: 'primary', onClick: async (close) => {
+      try {
+        const l = cells[cell].layers[layer], s = await api(`mask/${cell}/${l.layer}/${l.datatype}/${what}`, f);
+        s.source = `${f.name}, ${s.source}`.slice(0, 200);
+        let id; edit(d => { id = newId('S'); d.shapes ||= {}; let n = id, k = 2; while (d.shapes[n]) n = `${id}-${k++}`; d.shapes[n] = s; d.components.push({ id, kind: 'shape', shape: n, x: snap(x), y: snap(y), rot: 0, params: {} }); });
+        select([id]); close(); toast(s.pins.length ? `Placed with ${s.pins.length} pins` : 'Placed. No line reaches the edge of the drawing, so it has no pins.', 'ok', 5000);
+      } catch (e) { toast(e.message, 'err', 6000); }
+    } }] });
+  };
+  file.click();
+}
 function add(kind, x, y) {
+  if (kind === 'shape') return importShape(x, y);
   let id;
   edit(d => {
     id = newId(entry(kind).prefix);
@@ -39,7 +64,7 @@ function add(kind, x, y) {
     // parts beyond superconducting circuits need the process with their extra layers
     if (d.technology !== 'hybrid' && !['superconducting', 'support'].includes(entry(kind).modality)) {
       d.technology = 'hybrid';
-      if (d.process.id === 'sansqrit-demo') { const p = S.lib.processes.find(x => x.id === HYBRID); d.process = { id: p.id, revision: p.revision }; toast('This part needs more layers, so the chip now uses the hybrid process. Undo goes back.', 'ok', 5000); }
+      if (useProcess(d, HYBRID)) toast('This part needs more layers, so the chip now uses the hybrid process. Undo goes back.', 'ok', 5000);
     }
   });
   select([id]);
@@ -60,7 +85,9 @@ function complete(q, what) {
       const r = { id: newId('R'), kind: 'resonator', x, y, rot: q.rot, params: { f_ghz: Number(fr.toFixed(3)) } };
       snapResonator(d, r); d.components.push(r); connect(d, { c: q.id, p: 'ro' }, { c: r.id, p: 'q' });
     } else {
-      const xmon = q.kind === 'xmon', [x, y] = what === 'flux' ? at(140, -420) : xmon ? at(-117, -420) : at(-600, 0);
+      const pin = S.geo?.pins.find(p => p.c === q.id && p.p === 'drive'), xmon = q.kind === 'xmon';
+      // in line with the pin, so that the wire runs straight
+      const [x, y] = what === 'flux' ? at(140, -420) : xmon ? at(-117, -420) : q.kind === 'concentric' && pin ? [pin.at[0] - t[0] * 300, pin.at[1] - t[1] * 300] : at(-600, 0);
       const b = { id: newId(what === 'flux' ? 'Z' : 'D'), kind: 'bump', x, y, rot: (q.rot + (xmon ? 90 : 0)) % 360, params: {} };
       d.components.push(b); connect(d, { c: b.id, p: 'c' }, { c: q.id, p: what });
     }
@@ -80,8 +107,8 @@ function paste() {
   const map = {}, taken = new Set([...S.design.components, ...S.design.wires].map(x => x.id));
   edit(d => {
     const [cs, ws] = JSON.parse(JSON.stringify(clip));
-    cs.forEach(c => { const id = newId(entry(c.kind).prefix, taken); map[c.id] = id; c.id = id; c.x += 200; c.y -= 200; d.components.push(c); });
-    ws.forEach(w => { w.id = newId('w', taken); w.a.c = map[w.a.c]; w.b.c = map[w.b.c]; w.path = w.path.map(p => [p[0] + 200, p[1] - 200]); d.wires.push(w); });
+    cs.forEach(c => { const id = newId(entry(c.kind).prefix, taken); if (c.shape && !d.shapes?.[c.shape]) return; map[c.id] = id; c.id = id; c.x += 200; c.y -= 200; d.components.push(c); });
+    ws.filter(w => map[w.a.c] && map[w.b.c]).forEach(w => { w.id = newId('w', taken); w.a.c = map[w.a.c]; w.b.c = map[w.b.c]; w.path = w.path.map(p => [p[0] + 200, p[1] - 200]); d.wires.push(w); });
   });
   select(Object.values(map));
 }
@@ -120,13 +147,14 @@ export function designer(root) {
         };
         addEventListener('pointermove', mv); addEventListener('pointerup', up);
       });
-      const middle = () => add(e.kind, ...view.toWorld(view.w / 2, view.h / 2));
+      // before the first drawing there is no view yet
+      const middle = () => { const p = view.toWorld(view.w / 2, view.h / 2); add(e.kind, ...(p.every(Number.isFinite) ? p : [S.design.die.width / 2, S.design.die.height / 2])); };
       el.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); middle(); } });
       el.addEventListener('dblclick', middle);
       return el;
     }))); }),
     h('div', { class: 'panel-title' }, 'Wires'), h('div', { class: 'cd-legend' }, Object.entries(ROLE).map(([k, v]) => h('span', h('i', { style: `background:var(${v})` }), k))),
-    h('div', { class: 'small muted', style: 'padding:4px 12px 12px' }, 'Drag from one pin to another. The route avoids obstacles and crosses other lines on airbridges.'));
+    h('div', { class: 'small muted', style: 'padding:4px 12px 12px' }, 'Drag from one pin to another. The route avoids obstacles and crosses other lines on airbridges, or over the facing chip.'));
 
   // ── canvas ──
   const pos = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
@@ -285,6 +313,9 @@ export function designer(root) {
       h('a', { href: '#/system', class: 'small' }, d.system ? `Part of a machine with ${d.system.physical_qubits.toLocaleString('en-US')} qubits` : 'Plan a whole machine')),
       h('div', { class: 'panel-title' }, 'Lines'), h('div', { class: 'cd-sec' }, number('Centre width', o.cpw_width, set((x, v) => { x.options.cpw_width = v; }), { min: 1, max: 100, unit: 'um' }), number('Gap', o.cpw_gap, set((x, v) => { x.options.cpw_gap = v; }), { min: 1, max: 100, unit: 'um' }),
         number('Bend radius', o.bend_radius, set((x, v) => { x.options.bend_radius = v; }), { min: 5, max: 1000, unit: 'um' }), a && kv([['Impedance', eng(a.cpw.z0, 'Ω')], ['Wave speed', (a.cpw.v / 299792458).toFixed(3) + ' c']]), sw('Ground bridges', 'ground_bridges'), sw('Flux-trapping holes', 'flux_holes'), sw('Corner marks', 'corner_marks')),
+      h('div', { class: 'panel-title' }, 'Facing chip'), h('div', { class: 'cd-sec' }, h('div', { class: 'cd-num', 'data-tip': 'A second, grounded chip lies face down over the inner part of this one, on indium bumps. Lines cross over it instead of on airbridges.' }, h('span', 'Flip chip'), toggle(!!o.flip_chip, v => edit(x => {
+        if (v) { x.options.flip_chip = { gap_um: 8, margin_um: x.components.some(c => c.kind === 'launchpad') ? 760 : 300, bump_pitch_um: 300 }; if (useProcess(x, FLIP)) toast('The chip now uses the process with indium bumps. Undo goes back.', 'ok', 5000); } else delete x.options.flip_chip;
+      }))), o.flip_chip ? [number('Distance', o.flip_chip.gap_um, set((x, v) => { x.options.flip_chip.gap_um = v; }), { min: 1, max: 100, unit: 'um', help: 'Vacuum between the two metal faces. Published processes use about 8 µm.' }), number('Uncovered rim', o.flip_chip.margin_um, set((x, v) => { x.options.flip_chip.margin_um = v; }), { min: 200, max: 20000, unit: 'um', help: 'Bond pads must lie in this rim.' }), number('Bump pitch', o.flip_chip.bump_pitch_um, set((x, v) => { x.options.flip_chip.bump_pitch_um = v; }), { min: 60, max: 5000, unit: 'um', help: 'Distance between ground bumps.' })] : null),
       h('div', { class: 'panel-title' }, 'Summary'), h('div', { class: 'cd-sec' }, r ? kv([['Rule errors', h('a', { href: '#/checks' }, String(r.errors))], ['Warnings', String(r.warnings)], ['Junctions', String(r.junctions)], ['Crossovers', String(r.crossovers)], a.yield_as_made && ['Collision-free chips', pct(a.yield_as_made.fraction), 'Share of chips without a frequency collision, straight from fabrication']]) : S.error ? h('div', { class: 'small muted' }, 'Fix the message above the chip first.') : spinner(),
         a && a.advice.slice(0, 6).map(v => h('div', { class: ['cd-advice', v.level] }, h('b', [v.topic, v.object].filter(Boolean).join(' · ')), h('div', v.text))))];
   }
@@ -312,7 +343,13 @@ export function designer(root) {
       g && [h('div', { class: 'panel-title' }, 'Built'), h('div', { class: 'cd-sec' }, kv([['Length', (g.length_m * 1000).toFixed(3) + ' mm'], ['Runs', String(g.runs)], ['Feedline', g.feedline || 'none'], ['Reads out', g.qubit ? g.qubit.c : 'nothing'], rd && ['Frequency', eng(rd.f_hz, 'Hz', 5)], rd && ['Linewidth κ', eng(rd.kappa_hz, 'Hz')], rd && ['Coupling Q', eng(rd.qc, '')]]))],
       dev && [h('div', { class: 'panel-title' }, 'Predicted'), h('div', { class: 'cd-sec' }, kv(deviceRows(dev)), (dev.model?.notes || dev.part?.notes || []).map(n => h('div', { class: 'cd-advice' }, n)), h('a', { href: '#/physics?tab=devices&q=' + c.id, class: 'small' }, 'All details'))],
       k && [h('div', { class: 'panel-title' }, 'Interaction against flux'), h('div', { class: 'cd-sec' }, lineChart([{ name: 'J', points: k.flux.map((x, i) => ({ x, y: k.j_hz[i] / 1e6 })) }], { width: 300, height: 170, xLabel: 'Flux (flux quanta)', yLabel: 'J (MHz)' }), kv([['Between', k.qubits.join(' and ')], ['Off', eng(k.off_hz, 'Hz') + ' at ' + k.off_flux.toFixed(3)], ['On', eng(k.on_hz, 'Hz') + ' at ' + k.on_flux.toFixed(3)]]))],
+      SOLVED.has(c.kind) && h('div', { class: 'cd-sec' }, c.shape ? h('p', { class: 'small muted' }, 'From ' + (S.design.shapes[c.shape]?.source || 'a drawing')) : null, h('a', { href: '#/physics?tab=circuit&q=' + c.id, class: 'small' }, 'Capacitances'), ' ', btn('Export for Palace', { icon: 'download', sm: true, title: 'Mesh and configuration for the finite-element solver Palace', onClick: () => palace(c.id) })),
       issuesOf(c.id)];
+  }
+  const SOLVED = new Set(['xmon', 'pocket', 'concentric', 'coupler', 'fluxonium', 'capacitor', 'shape']);
+  async function palace(id) {
+    const v = await promptDialog('Export ' + id + ' for Palace', 'Smallest mesh cell in µm', '3', 'Export'); if (!v) return;
+    try { download(`${S.design.project_id}-${id}-palace.zip`, await api('palace', { design: S.design, qubit: id, cell_um: Number(v) }, { raw: true })); } catch (e) { toast(e.message, 'err', 6000); }
   }
   function wirePanel(w) {
     const g = S.geo?.wires.find(x => x.id === w.id), c = S.analysis?.couplings.find(x => x.wire === w.id);

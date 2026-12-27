@@ -3,7 +3,7 @@ use chip_core::{Component, Design, Kind, Options};
 
 fn main() {
     for e in chip_layout::cells::LIBRARY {
-        let c = Component { id: "X1".into(), kind: e.kind, x: 0.0, y: 0.0, rot: 0, params: Default::default() };
+        let c = Component { id: "X1".into(), kind: e.kind, x: 0.0, y: 0.0, rot: 0, shape: None, params: Default::default() };
         let mut d = Design::blank_hybrid("s", "s", 40_000.0, 40_000.0);
         d.components.push(Component { x: 20_000.0, y: 20_000.0, ..c.clone() });
         let size = chip_layout::elaborate(&d, &chip_core::Pdk::hybrid()).ok().and_then(|l| l.boxes.get("X1").copied()).unwrap_or_default().map(|v| v - 20_000.0);

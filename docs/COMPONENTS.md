@@ -136,6 +136,55 @@ Works up to 400 K, in fields of 0 to 20 T.
 | `size` | Size | um | 100 | 20 to 500 |
 | `line` | Line width | um | 10 | 2 to 50 |
 
+## Own shape
+
+`kind`: `shape`, technology: superconducting
+
+A shape from your own mask file. Its capacitances are computed from the drawing.
+
+Works up to 5.2 K, in fields of 0 to 6 T.
+
+Pins: `p1` (Pin 1), `p2` (Pin 2), `p3` (Pin 3), `p4` (Pin 4), `p5` (Pin 5), `p6` (Pin 6), `p7` (Pin 7), `p8` (Pin 8)
+
+## Concentric transmon
+
+`kind`: `concentric`, technology: superconducting
+
+Disc and ring joined by a junction, fixed frequency. The round shape keeps its field close.
+
+Works up to 0.1 K, in fields of 0 to 0.01 T.
+
+Pins: `ro` (Readout), `e` (Coupler east), `s` (Coupler south), `w` (Coupler west), `drive` (XY drive)
+
+| Parameter | Meaning | Unit | Default | Range |
+|---|---|---|---|---|
+| `f01_ghz` | Target f01. Qubit frequency. The junction size is computed from this and the capacitance of the drawn shape. | GHz | 5 | 2 to 9 |
+| `island_diameter` | Disc diameter. Larger means more capacitance and less anharmonicity. | um | 240 | 80 to 400 |
+| `ring_gap` | Gap between disc and ring. The junction bridges this gap. A wider gap lowers surface loss. | um | 30 | 15 to 100 |
+| `ring_width` | Ring width | um | 50 | 15 to 200 |
+| `pocket_margin` | Pocket margin. Distance from the ring to the ground plane. | um | 70 | 30 to 400 |
+| `coupler_angle` | Coupling pad angle. Part of the circle that each coupling pad follows. Wider means stronger coupling. | deg | 40 | 10 to 75 |
+| `coupler_spacing` | Coupling pad spacing | um | 15 | 4 to 100 |
+| `drive_distance` | Drive line distance | um | 15 | 5 to 300 |
+
+## Finger capacitor
+
+`kind`: `capacitor`, technology: superconducting
+
+Two interlocking combs: a capacitor in series with a line, for input couplers and filters.
+
+Works up to 5.2 K, in fields of 0 to 6 T.
+
+Pins: `a` (Side A), `b` (Side B)
+
+| Parameter | Meaning | Unit | Default | Range |
+|---|---|---|---|---|
+| `fingers` | Fingers. Both sides together. |  | 6 | 2 to 40 |
+| `finger_length` | Finger length. Length over which neighbouring fingers face each other. | um | 100 | 10 to 500 |
+| `finger_width` | Finger width | um | 4 | 4 to 50 |
+| `finger_gap` | Gap between fingers | um | 4 | 3 to 50 |
+| `ground_gap` | Distance to ground | um | 20 | 6 to 100 |
+
 ## Tunable coupler
 
 `kind`: `coupler`, technology: superconducting
@@ -467,3 +516,4 @@ Pins: `in` (Signal in), `bus` (Bus to processor)
 | `rate_gsps` | Sample rate | GS/s | 1 | 0.1 to 20 |
 | `noise_k` | Noise temperature | K | 4 | 0.05 to 300 |
 | `power_mw` | Power | mW | 10 | 0.001 to 1000 |
+

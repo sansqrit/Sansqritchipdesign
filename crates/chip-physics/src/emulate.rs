@@ -85,7 +85,9 @@ fn number(s: &str) -> Result<f64, String> {
 
 /// Reads the common part of OpenQASM 2 and 3: one quantum and one classical register of any names, the standard gates,
 /// measure, reset, barrier, delay and `if (c[k]==1) x q[j];`.
-pub fn parse(text: &str) -> Result<Program, String> {
+pub fn parse(text: &str) -> Result<Program, String> { parse_up_to(text, MAX_QUBITS) }
+/// The same for programs that are read but not emulated, with another limit on the number of qubits.
+pub fn parse_up_to(text: &str, limit: usize) -> Result<Program, String> {
     let mut p = Program { qubits: 0, bits: 0, ops: vec![] };
     let (mut qreg, mut creg) = (String::new(), String::new());
     let clean: String = text.lines().map(|l| l.split("//").next().unwrap_or("")).collect::<Vec<_>>().join("\n");
@@ -109,7 +111,7 @@ pub fn parse(text: &str) -> Result<Program, String> {
             continue;
         }
         if p.qubits == 0 { return Err(err("declare the qubits first, for example: qubit[2] q;".into())); }
-        if p.qubits > MAX_QUBITS { return Err(err(format!("the emulator holds up to {MAX_QUBITS} qubits"))); }
+        if p.qubits > limit { return Err(err(if limit == MAX_QUBITS { format!("the emulator holds up to {limit} qubits") } else { format!("at most {limit} qubits are supported here") })); }
         let n = p.qubits;
         let q = |s: &str| -> Result<Vec<usize>, String> {
             if s.trim() == qreg { return Ok((0..n).collect()); }

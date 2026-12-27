@@ -8,6 +8,7 @@ Read [README.md](README.md) for the purpose and the commands. This file tells yo
 |---|---|
 | Build | `cargo build --release -p chip-cli` |
 | All tests | `cargo test --workspace --release` (several minutes; lattices are the slowest) |
+| Python package | `python -m unittest discover python/tests` (needs a built program) |
 | One crate | `cargo test --release -p chip-physics` |
 | Run | `target/release/sansqrit-chip serve`, then http://127.0.0.1:8787. For people: `start.cmd`, `start.sh`, `start.command` |
 | Run with UI from disk | `target/release/sansqrit-chip serve --ui ui` (reload the browser after an edit) |
@@ -20,11 +21,12 @@ The files in `ui/`, `pdk/` and the icon in `assets/` are compiled into the progr
 | Crate or file | Content |
 |---|---|
 | `crates/chip-core` | Design and process types, validation, digests; `sqc.rs` is the file format |
-| `crates/chip-physics` | Models with SI inputs. `modal.rs`: technologies other than transmons. `emulate.rs`: noisy circuit simulation. `cryo.rs`: cooling |
-| `crates/chip-layout` | `cells.rs`: component library and superconducting shapes. `blocks.rs`: other shapes, media, operating limits. `route.rs`, `gds.rs`, `geom.rs` |
+| `crates/chip-physics` | Models with SI inputs. `modal.rs`: technologies other than transmons. `field.rs`: capacitances, also under a facing chip. `emulate.rs`: noisy circuit simulation. `cryo.rs`: cooling |
+| `crates/chip-layout` | `cells.rs`: component library and superconducting shapes. `shapes.rs`: curved parts and own drawings. `import.rs`: GDSII reader. `blocks.rs`: other shapes, media, operating limits. `route.rs`, `gds.rs`, `geom.rs` |
 | `crates/chip-verify` | Rule and connection checks on finished polygons |
-| `crates/chip-engine` | `analysis.rs`, `devices.rs`, `emulator.rs`, `cpu.rs` (RISC-V), `catalogue.rs` (examples), `templates.rs`, `release.rs`, `store.rs` |
+| `crates/chip-engine` | `analysis.rs`, `devices.rs`, `emulator.rs`, `cpu.rs` (RISC-V), `catalogue.rs` (examples), `templates.rs`, `arrange.rs` (chip for a program), `circuit.rs` (equivalent circuit, SPICE), `palace.rs` (finite-element export), `release.rs`, `store.rs` |
 | `crates/chip-cli` | `server.rs`: HTTP. `main.rs`: command line. `tests/program.rs`: runs the real program |
+| `python/` | Python package, standard library only; talks to the program |
 | `ui/` | Plain JavaScript modules, no build step. `state.js` holds the open design; all changes go through `edit()` |
 
 Dependencies point downwards only: core, then physics and layout, verify, engine, cli.
@@ -61,6 +63,8 @@ Add an entry in `chip-engine/src/catalogue.rs` with published facts, a source fo
    In the program, *Add readout* does this for you.
 4. Keep parts 200 um from the die edge and give wires room to turn (40 um radius).
 5. Parts other than superconducting ones need `"technology": "hybrid"` and process `sansqrit-demo-hybrid`. Spins need a field of about 0.3 to 1.5 T.
-6. Run `check --json`, fix each finding, then `analyze --json` and read `advice`.
+6. For a facing chip set `options.flip_chip` and process `sansqrit-demo-flip`; keep bond pads outside `margin_um`.
+7. For a given program, `sansqrit-chip arrange PROGRAM.qasm OUT.sqc` is a better start than a lattice.
+8. Run `check --json`, fix each finding, then `analyze --json` and read `advice`.
 
 Exit codes: 0 fine, 1 rule errors, 2 invalid input. Error messages name the part and the rule.

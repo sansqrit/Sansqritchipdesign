@@ -462,6 +462,153 @@
                 "if": {
                   "properties": {
                     "kind": {
+                      "const": "shape"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "additionalProperties": false,
+                      "properties": {},
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "concentric"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "coupler_angle": {
+                          "default": 40.0,
+                          "description": "Coupling pad angle (deg)",
+                          "maximum": 75.0,
+                          "minimum": 10.0,
+                          "type": "number"
+                        },
+                        "coupler_spacing": {
+                          "default": 15.0,
+                          "description": "Coupling pad spacing (um)",
+                          "maximum": 100.0,
+                          "minimum": 4.0,
+                          "type": "number"
+                        },
+                        "drive_distance": {
+                          "default": 15.0,
+                          "description": "Drive line distance (um)",
+                          "maximum": 300.0,
+                          "minimum": 5.0,
+                          "type": "number"
+                        },
+                        "f01_ghz": {
+                          "default": 5.0,
+                          "description": "Target f01 (GHz)",
+                          "maximum": 9.0,
+                          "minimum": 2.0,
+                          "type": "number"
+                        },
+                        "island_diameter": {
+                          "default": 240.0,
+                          "description": "Disc diameter (um)",
+                          "maximum": 400.0,
+                          "minimum": 80.0,
+                          "type": "number"
+                        },
+                        "pocket_margin": {
+                          "default": 70.0,
+                          "description": "Pocket margin (um)",
+                          "maximum": 400.0,
+                          "minimum": 30.0,
+                          "type": "number"
+                        },
+                        "ring_gap": {
+                          "default": 30.0,
+                          "description": "Gap between disc and ring (um)",
+                          "maximum": 100.0,
+                          "minimum": 15.0,
+                          "type": "number"
+                        },
+                        "ring_width": {
+                          "default": 50.0,
+                          "description": "Ring width (um)",
+                          "maximum": 200.0,
+                          "minimum": 15.0,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "capacitor"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "finger_gap": {
+                          "default": 4.0,
+                          "description": "Gap between fingers (um)",
+                          "maximum": 50.0,
+                          "minimum": 3.0,
+                          "type": "number"
+                        },
+                        "finger_length": {
+                          "default": 100.0,
+                          "description": "Finger length (um)",
+                          "maximum": 500.0,
+                          "minimum": 10.0,
+                          "type": "number"
+                        },
+                        "finger_width": {
+                          "default": 4.0,
+                          "description": "Finger width (um)",
+                          "maximum": 50.0,
+                          "minimum": 4.0,
+                          "type": "number"
+                        },
+                        "fingers": {
+                          "default": 6.0,
+                          "description": "Fingers",
+                          "maximum": 40.0,
+                          "minimum": 2.0,
+                          "type": "number"
+                        },
+                        "ground_gap": {
+                          "default": 20.0,
+                          "description": "Distance to ground (um)",
+                          "maximum": 100.0,
+                          "minimum": 6.0,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
                       "const": "coupler"
                     }
                   }
@@ -1516,6 +1663,9 @@
                   "bump",
                   "jj_test",
                   "mark",
+                  "shape",
+                  "concentric",
+                  "capacitor",
                   "coupler",
                   "fluxonium",
                   "cat_qubit",
@@ -1547,6 +1697,10 @@
                   180,
                   270
                 ]
+              },
+              "shape": {
+                "description": "only for kind shape: name of a drawing in shapes",
+                "type": "string"
               },
               "x": {
                 "description": "um, origin at the lower left corner of the die",
@@ -1641,6 +1795,31 @@
               "minimum": 1.0,
               "type": "number"
             },
+            "flip_chip": {
+              "additionalProperties": false,
+              "properties": {
+                "bump_pitch_um": {
+                  "description": "distance between ground bumps",
+                  "maximum": 5000.0,
+                  "minimum": 60.0,
+                  "type": "number"
+                },
+                "gap_um": {
+                  "description": "vacuum between the two chips",
+                  "maximum": 100.0,
+                  "minimum": 1.0,
+                  "type": "number"
+                },
+                "margin_um": {
+                  "description": "rim of the die that stays uncovered",
+                  "maximum": 20000.0,
+                  "minimum": 200.0,
+                  "type": "number"
+                }
+              },
+              "required": [],
+              "type": "object"
+            },
             "flux_holes": {
               "type": "boolean"
             },
@@ -1674,6 +1853,81 @@
         "schema_version": {
           "pattern": "^1\\.",
           "type": "string"
+        },
+        "shapes": {
+          "additionalProperties": {
+            "additionalProperties": false,
+            "properties": {
+              "etch": {
+                "description": "polygons where the metal is removed",
+                "items": {
+                  "items": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 2,
+                    "minItems": 2,
+                    "type": "array"
+                  },
+                  "minItems": 3,
+                  "type": "array"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "pins": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "dir": {
+                      "enum": [
+                        0,
+                        90,
+                        180,
+                        270
+                      ]
+                    },
+                    "p": {
+                      "enum": [
+                        "p1",
+                        "p2",
+                        "p3",
+                        "p4",
+                        "p5",
+                        "p6",
+                        "p7",
+                        "p8"
+                      ]
+                    },
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "p",
+                    "x",
+                    "y",
+                    "dir"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 8,
+                "type": "array"
+              },
+              "source": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "etch"
+            ],
+            "type": "object"
+          },
+          "description": "drawings for parts of kind shape, um around their centre",
+          "type": "object"
         },
         "system": {
           "additionalProperties": false,

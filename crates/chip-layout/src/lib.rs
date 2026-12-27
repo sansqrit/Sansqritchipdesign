@@ -3,10 +3,12 @@ pub mod blocks;
 pub mod cells;
 pub mod geom;
 pub mod gds;
+pub mod import;
 pub mod route;
+pub mod shapes;
 
 use cells::{param, Cell, JjSite};
-use chip_core::{bad, Component, Design, Kind, Pdk, PinRef, Purpose, Result};
+use chip_core::{ChipError, bad, Component, Design, Kind, Pdk, PinRef, Purpose, Result};
 use chip_physics::{field, line, qubit};
 use geom::{Contour, Place, Shape, P};
 use serde::Serialize;
@@ -92,6 +94,8 @@ pub struct Bridge {
     pub probes: [P; 2],
     pub span_um: f64,
     pub at: [f64; 2],
+    /// Runs over the facing chip on two bumps instead of through the air.
+    pub flip: bool,
 }
 #[derive(Debug, Clone)]
 pub struct JjGeo {
@@ -116,6 +120,17 @@ impl Issue {
     }
 }
 
+/// Capacitances between the metal pieces of one part, ground as the reference.
+#[derive(Debug, Clone, Serialize)]
+pub struct CapMatrix {
+    pub id: String,
+    pub kind: Kind,
+    pub names: Vec<String>,
+    pub c_f: Vec<Vec<f64>>,
+    /// Pins of an own shape that sit on the same piece of metal; the first one names the piece.
+    pub joined: Vec<Vec<String>>,
+    pub mesh_change: f64,
+}
 pub struct Layout {
     pub die: [i32; 4],
     pub etch: Vec<Shape>,
@@ -128,20 +143,23 @@ pub struct Layout {
     pub boxes: BTreeMap<String, [f64; 4]>,
     pub wires: Vec<WireGeo>,
     pub qubits: Vec<QubitGeo>,
+    pub matrices: Vec<CapMatrix>,
+    /// Area under the facing chip, um.
+    pub cap: Option<[f64; 4]>,
     pub resonators: Vec<ResonatorGeo>,
     pub labels: Vec<(String, P)>,
     pub issues: Vec<Issue>,
     pub cpw: line::Line,
 }
 
-fn cached_field(f: &cells::FieldProblem, er: f64) -> std::result::Result<field::CapResult, String> {
+fn cached_field(f: &cells::FieldProblem, er: f64, cover: Option<f64>) -> std::result::Result<field::CapResult, String> {
     static CACHE: OnceLock<Mutex<HashMap<String, field::CapResult>>> = OnceLock::new();
-    let key = format!("{er}|{:?}|{:?}|{:?}", f.conductors, f.etch, f.frame);
+    let key = format!("{er}|{cover:?}|{:?}|{:?}|{:?}", f.conductors, f.etch, f.frame);
     let cache = CACHE.get_or_init(Default::default);
     if let Some(r) = cache.lock().unwrap().get(&key) {
         return Ok(r.clone());
     }
-    let r = field::capacitance(&f.conductors, &f.etch, f.frame, er)?;
+    let r = field::capacitance(&f.conductors, &f.etch, f.frame, er, cover)?;
     let mut c = cache.lock().unwrap();
     if c.len() > 500 {
         c.clear();
@@ -149,9 +167,9 @@ fn cached_field(f: &cells::FieldProblem, er: f64) -> std::result::Result<field::
     c.insert(key, r.clone());
     Ok(r)
 }
-fn cached_pair(w: f64, g: f64, web: f64, er: f64) -> f64 {
+fn cached_pair(w: f64, g: f64, web: f64, er: f64, cover: Option<f64>) -> f64 {
     static CACHE: OnceLock<Mutex<HashMap<String, f64>>> = OnceLock::new();
-    *CACHE.get_or_init(Default::default).lock().unwrap().entry(format!("{w}|{g}|{web}|{er}")).or_insert_with(|| line::cpw_pair_coupling(w, g, web, er))
+    *CACHE.get_or_init(Default::default).lock().unwrap().entry(format!("{w}|{g}|{web}|{er}|{cover:?}")).or_insert_with(|| line::cpw_pair_coupling(w, g, web, er, cover))
 }
 /// Junction capacitance, Josephson energy (Hz) and critical current that give `f01` on a shape with capacitance `geo`.
 fn cached_junction(f01: f64, geo: f64, pdk: &Pdk) -> Option<[f64; 3]> {
@@ -284,7 +302,14 @@ pub fn elaborate(d: &Design, pdk: &Pdk) -> Result<Layout> {
     let (cw, cg) = (o.cpw_width, o.cpw_gap);
     let er = pdk.stack.substrate_er;
     let t_op = d.operating.stage_temperature_k;
-    let cpw = line::cpw(cw * 1e-6, cg * 1e-6, er, film(pdk), t_op);
+    let flip = o.flip_chip.as_ref();
+    if flip.is_some() && pdk.find_layer(Purpose::FlipBump).is_none() {
+        return bad(format!("the process {} has no indium bumps for a facing chip. Choose one that has, such as sansqrit-demo-flip", pdk.id));
+    }
+    let cap = flip.map(|f| [f.margin_um, f.margin_um, d.die.width - f.margin_um, d.die.height - f.margin_um]);
+    let under_cap = |p: [f64; 2]| cap.is_some_and(|b| p[0] > b[0] && p[0] < b[2] && p[1] > b[1] && p[1] < b[3]);
+    let height = flip.map(|f| f.gap_um);
+    let cpw = line::cpw_covered(cw * 1e-6, cg * 1e-6, er, height.map(|h| h * 1e-6), film(pdk), t_op);
     let mut issues: Vec<Issue> = vec![];
     let mut used: HashMap<&str, BTreeSet<String>> = HashMap::new();
     let mut nets = Nets::default();
@@ -313,22 +338,29 @@ pub fn elaborate(d: &Design, pdk: &Pdk) -> Result<Layout> {
     // ── cells except resonators, with field solutions for the qubits ──
     let mut built: Vec<(usize, Cell)> = vec![];
     let mut qubits = vec![];
+    let mut matrices = vec![];
     for (i, c) in d.components.iter().enumerate() {
         cells::check_params(c)?;
         let u = used.get(c.id.as_str()).unwrap_or(&none);
         let q = |k| param(c, k);
+        let cover = height.filter(|_| under_cap([c.x, c.y]));
+        let matrix = |f: &cells::FieldProblem, r: &field::CapResult| CapMatrix { id: c.id.clone(), kind: c.kind, names: f.names.clone(), c_f: r.c.clone(), joined: vec![], mesh_change: r.mesh_change };
         let mut cell = match c.kind {
             Kind::Resonator => continue,
-            Kind::Xmon | Kind::Pocket | Kind::Coupler | Kind::Fluxonium => {
+            Kind::Xmon | Kind::Pocket | Kind::Concentric | Kind::Coupler | Kind::Fluxonium => {
                 let (mut cell, sites, loop_h, flux_r) = if c.kind.is_cross() {
                     let (a, g) = cells::xmon(c, o, u)?;
                     (a, g.sites, g.loop_h, g.flux_r)
+                } else if c.kind == Kind::Concentric {
+                    let (a, s) = shapes::concentric(c, o, u)?;
+                    (a, s, 0.0, 1.0)
                 } else {
                     let (a, s) = cells::pocket(c, o, u)?;
                     (a, s, 0.0, 1.0)
                 };
                 let f = field_problem(c, o, u)?;
-                let r = cached_field(&f, er).map_err(|e| chip_core::ChipError::Invalid(format!("{}: {e}", c.id)))?;
+                let r = cached_field(&f, er, cover).map_err(|e| chip_core::ChipError::Invalid(format!("{}: {e}", c.id)))?;
+                matrices.push(matrix(&f, &r));
                 let (geo, couple, load) = reduce(&f, &r);
                 let tunable = cells::is_tunable(c);
                 let asym = if tunable { q("asymmetry") } else { 0.0 };
@@ -360,11 +392,24 @@ pub fn elaborate(d: &Design, pdk: &Pdk) -> Result<Layout> {
                     ec_hz: qubit::ec_hz(geo + cj), ej_hz: ej, ic_a: ic, jj_side_um: side0, junctions: sites.len(),
                     // the shorted tip splits the current between two return paths, hence one half
                     flux_mutual_h: if tunable && u.contains("flux") { 0.5 * chip_physics::system::wire_loop_mutual(loop_h * 1e-6, flux_r * 1e-6, q("arm_gap") * 1e-6) } else { 0.0 },
-                    mesh_change: r.mesh_change, gap_um: if c.kind.is_cross() { q("arm_gap") } else { q("pad_gap") },
+                    mesh_change: r.mesh_change, gap_um: q(if c.kind.is_cross() { "arm_gap" } else if c.kind == Kind::Concentric { "ring_gap" } else { "pad_gap" }),
                 });
                 cell
             }
             Kind::Feedline | Kind::Launchpad | Kind::Bump | Kind::JjTest | Kind::Mark => cells::simple(c, o),
+            Kind::Capacitor | Kind::Shape => {
+                let (cell, joined) = if c.kind == Kind::Shape { shapes::drawing(c, &d.shapes[c.shape.as_ref().expect("validated")], o)? } else { (shapes::capacitor(c, o), vec![]) };
+                for g in &joined { g.windows(2).for_each(|p| nets.join(&format!("{}.{}", c.id, p[0]), &format!("{}.{}", c.id, p[1]))); }
+                if let Some(p) = u.iter().find(|p| !cell.pins.iter().any(|x| x.name == p.as_str())) { return bad(format!("{}: its drawing has no pin '{p}'", c.id)); }
+                let f = if c.kind == Kind::Shape { cell.field.clone() } else { Some(field_problem(c, o, u)?) };
+                if let Some(f) = f {
+                    match cached_field(&f, er, cover) {
+                        Ok(r) => matrices.push(CapMatrix { joined: joined.iter().map(|g| g.iter().map(|p| p.to_string()).collect()).collect(), ..matrix(&f, &r) }),
+                        Err(e) => issues.push(Issue::new("FIELD.SIZE", "warning", format!("{}: no capacitances, because {e}. The export for Palace can take over", c.id), Some([c.x, c.y]), &[&c.id])),
+                    }
+                }
+                cell
+            }
             _ => blocks::block(c, o, u)?,
         };
         if let Some((p, _)) = cell.extra.iter().find(|x| pdk.find_layer(x.0).is_none()) {
@@ -526,7 +571,7 @@ pub fn elaborate(d: &Design, pdk: &Pdk) -> Result<Layout> {
             issues.push(Issue::new("ERC.OPEN", "warning", format!("{}: not connected to a qubit", c.id), Some([c.x, c.y]), &[&c.id]));
         }
         resonators.push(ResonatorGeo {
-            id: c.id.clone(), qubit: r.qubit.clone(), coupling_k: best.as_ref().map_or(0.0, |b| cached_pair(cw, cg, (b.0 * 1000.0).round() / 1000.0, er)), feedline: best.map(|b| b.1),
+            id: c.id.clone(), qubit: r.qubit.clone(), coupling_k: best.as_ref().map_or(0.0, |b| cached_pair(cw, cg, (b.0 * 1000.0).round() / 1000.0, er, height)), feedline: best.map(|b| b.1),
             f_target: param(c, "f_ghz") * 1e9, length_m: total * 1e-6, length_wanted_m: r.want * 1e-6, coupler_m: 2.0 * h * 1e-6, c_load: r.load, runs: r.runs, amplitude: r.a,
         });
     }
@@ -581,7 +626,14 @@ pub fn elaborate(d: &Design, pdk: &Pdk) -> Result<Layout> {
                         gap.push(bx(sg * (s0 - 6.0), sg * (s0 + 26.0), 16.0));
                     }
                     let probe = |x: f64| geom::pt(at[0] + e[0] * x, at[1] + e[1] * x);
-                    bridges.push(Bridge { signal: true, pads: [bx(-s0 - 17.0, -s0 - 3.0, 7.0), bx(s0 + 3.0, s0 + 17.0, 7.0)], span: bx(-s0 - 17.0, s0 + 17.0, 6.0), probes: [probe(-s0 - 10.0), probe(s0 + 10.0)], span_um: 2.0 * (s0 + 3.0), at });
+                    let flip = under_cap([at[0] - s0 - 26.0, at[1] - s0 - 26.0]) && under_cap([at[0] + s0 + 26.0, at[1] + s0 + 26.0]);
+                    if flip {
+                        // a short line on the facing chip, in an opening of its ground
+                        let hop = [bx(-s0 - 17.0, s0 + 17.0, cw / 2.0), bx(-s0 - 20.0, -s0, 10.0), bx(s0, s0 + 20.0, 10.0)];
+                        extra.extend(geom::for_stream(&geom::difference(&[bx(-s0 - 26.0, s0 + 26.0, 16.0)], &hop), 4000).into_iter().map(|c| (Purpose::CapEtch, c)));
+                        extra.extend([bx(-s0 - 17.0, -s0 - 3.0, 7.0), bx(s0 + 3.0, s0 + 17.0, 7.0)].map(|c| (Purpose::FlipBump, c)));
+                    }
+                    bridges.push(Bridge { flip, signal: true, pads: [bx(-s0 - 17.0, -s0 - 3.0, 7.0), bx(s0 + 3.0, s0 + 17.0, 7.0)], span: bx(-s0 - 17.0, s0 + 17.0, 6.0), probes: [probe(-s0 - 10.0), probe(s0 + 10.0)], span_um: 2.0 * (s0 + 3.0), at });
                 }
             }
         }
@@ -653,7 +705,7 @@ pub fn elaborate(d: &Design, pdk: &Pdk) -> Result<Layout> {
             };
             let probe = |x: f64| geom::pt(at[0] - e[1] * x, at[1] + e[0] * x);
             let (i, x) = (25.0f64.max(under + 6.0), 14.0);
-            Bridge { signal: false, pads: [bx(-i - x, -i, 10.0), bx(i, i + x, 10.0)], span: bx(-i - x, i + x, 6.0), probes: [probe(-i - x / 2.0), probe(i + x / 2.0)], span_um: 2.0 * i, at: *at }
+            Bridge { flip: under_cap([at[0] - i - x, at[1] - i - x]) && under_cap([at[0] + i + x, at[1] + i + x]), signal: false, pads: [bx(-i - x, -i, 10.0), bx(i, i + x, 10.0)], span: bx(-i - x, i + x, 6.0), probes: [probe(-i - x / 2.0), probe(i + x / 2.0)], span_um: 2.0 * i, at: *at }
         }).collect();
         let grown: Vec<Contour> = cand.iter().flat_map(|b| &b.pads).map(|p| { let b = geom::bbox(p.iter()); let g = 4000; vec![P::new(b[0] - g, b[1] - g), P::new(b[2] + g, b[1] - g), P::new(b[2] + g, b[3] + g), P::new(b[0] - g, b[3] + g)] }).collect();
         let hits: Vec<geom::BBox> = geom::intersect(&grown, &gap).iter().map(|s| geom::bbox(s[0].iter())).collect();
@@ -664,9 +716,11 @@ pub fn elaborate(d: &Design, pdk: &Pdk) -> Result<Layout> {
                 continue;
             }
             kept.push(whole);
+            if b.flip { extra.extend(b.pads.iter().map(|c| (Purpose::FlipBump, c.clone()))); }
             bridges.push(b);
         }
     }
+    if let (Some(f), Some(b)) = (flip, cap) { facing_chip(d, f, b, &lines, &boxes, &gap, &metal, &mut extra, &mut issues); }
 
     lap("ground bridges");
     // ── overlaps between cells ──
@@ -687,16 +741,76 @@ pub fn elaborate(d: &Design, pdk: &Pdk) -> Result<Layout> {
     }
     let etch = geom::difference(&gap, &metal);
     lap("etch");
-    Ok(Layout { die: [0, 0, geom::nm(d.die.width), geom::nm(d.die.height)], etch, extra, bridges, junctions, probes, pins, boxes, wires: lines, qubits, resonators, labels, issues, cpw })
+    Ok(Layout { die: [0, 0, geom::nm(d.die.width), geom::nm(d.die.height)], etch, extra, bridges, junctions, probes, pins, boxes, wires: lines, qubits, matrices, cap, resonators, labels, issues, cpw })
 }
 
-/// Every pin a component could use, connected or not, in die coordinates.
+/// Outline, openings and ground bumps of the chip that lies over the inner part of the die.
+#[allow(clippy::too_many_arguments)]
+fn facing_chip(d: &Design, f: &chip_core::FlipChip, cap: [f64; 4], lines: &[WireGeo], boxes: &BTreeMap<String, [f64; 4]>, gap: &[Contour], metal: &[Contour], extra: &mut Vec<(Purpose, Contour)>, issues: &mut Vec<Issue>) {
+    let square = |x: f64, y: f64, h: f64| -> Contour { geom::rect(x - h, y - h, x + h, y + h).iter().map(|p| geom::pt(p[0], p[1])).collect() };
+    for (id, b) in boxes {
+        let Some(c) = d.component(id) else { continue };
+        let inside = b[0] >= cap[0] && b[1] >= cap[1] && b[2] <= cap[2] && b[3] <= cap[3];
+        let outside = b[2] <= cap[0] || b[3] <= cap[1] || b[0] >= cap[2] || b[1] >= cap[3];
+        let at = Some([c.x, c.y]);
+        if c.kind == Kind::Launchpad && !outside {
+            issues.push(Issue::new("FLIP.PAD", "error", format!("{id}: the facing chip covers this bond pad. Make its margin wider or move the pad outwards"), at, &[id]));
+        } else if !inside && !outside && c.kind != Kind::Feedline {
+            issues.push(Issue::new("FLIP.EDGE", "error", format!("{id}: the edge of the facing chip runs across it. Move it, or change the margin"), at, &[id]));
+        } else if matches!(c.kind, Kind::IonTrap | Kind::AtomArray | Kind::Grating | Kind::ControlCpu | Kind::PulseDriver | Kind::Digitizer) && !outside {
+            issues.push(Issue::new("FLIP.COVER", "error", format!("{id}: it needs free space above the chip, which the facing chip takes away"), at, &[id]));
+        } else if c.kind == Kind::Resonator && !inside {
+            issues.push(Issue::new("FLIP.COVER", "warning", format!("{id}: it lies beside the facing chip, but its length is computed for a line under it"), at, &[id]));
+        } else if c.kind == Kind::Bump && inside {
+            // the signal goes up to a landing on the facing chip, just wide enough for the indium
+            let (h, g) = ((param(c, "pad") / 2.0).min(12.0), param(c, "gap").min(8.0));
+            extra.extend(geom::for_stream(&geom::difference(&[square(c.x, c.y, h + g)], &[square(c.x, c.y, h)]), 4000).into_iter().map(|p| (Purpose::CapEtch, p)));
+            extra.push((Purpose::FlipBump, square(c.x, c.y, 7.0)));
+        }
+    }
+    extra.push((Purpose::CapOutline, geom::rect(cap[0], cap[1], cap[2], cap[3]).iter().map(|p| geom::pt(p[0], p[1])).collect()));
+    // ground bumps on a regular grid wherever solid ground lies on both chips
+    let (h, clear) = (7.0, 25.0);
+    let n = |a: f64, b: f64| ((b - a - 100.0) / f.bump_pitch_um).floor().max(0.0) as usize;
+    let (nx, ny) = (n(cap[0], cap[2]), n(cap[1], cap[3]));
+    let start = |a: f64, b: f64, n: usize| 0.5 * (a + b) - 0.5 * n as f64 * f.bump_pitch_um;
+    let spots: Vec<[f64; 2]> = (0..=ny).flat_map(|j| (0..=nx).map(move |i| [i, j])).map(|[i, j]| [start(cap[0], cap[2], nx) + i as f64 * f.bump_pitch_um, start(cap[1], cap[3], ny) + j as f64 * f.bump_pitch_um]).collect();
+    let grown: Vec<Contour> = spots.iter().map(|p| square(p[0], p[1], h + clear)).collect();
+    let mut hits: Vec<geom::BBox> = geom::intersect(&grown, gap).iter().chain(&geom::intersect(&grown, metal)).map(|s| geom::bbox(s[0].iter())).collect();
+    hits.extend(extra.iter().filter(|e| e.0 != Purpose::CapOutline).map(|e| geom::bbox(e.1.iter())));
+    let mut count = 0;
+    for (p, g) in spots.iter().zip(&grown) {
+        let b = geom::bbox(g.iter());
+        // stay off lines whose centre strip belongs to no etched box here
+        if hits.iter().any(|h| geom::overlaps(h, &b)) || lines.iter().any(|l| l.points.windows(2).any(|s| p[0] > s[0][0].min(s[1][0]) - 40.0 && p[0] < s[0][0].max(s[1][0]) + 40.0 && p[1] > s[0][1].min(s[1][1]) - 40.0 && p[1] < s[0][1].max(s[1][1]) + 40.0)) { continue; }
+        extra.push((Purpose::FlipBump, square(p[0], p[1], h)));
+        count += 1;
+    }
+    if count < 4 { issues.push(Issue::new("FLIP.BUMPS", "error", format!("only {count} ground bumps hold the facing chip; reduce the bump pitch"), Some([0.5 * (cap[0] + cap[2]), 0.5 * (cap[1] + cap[3])]), &[])); }
+}
+
+/// What the field solver sees of one part of a design, and the height of the facing chip above it.
+pub fn solver_problem(d: &Design, id: &str) -> Result<(cells::FieldProblem, Option<f64>)> {
+    let Some(c) = d.component(id) else { return bad(format!("there is no part '{id}'")) };
+    let used: BTreeSet<String> = d.wires.iter().flat_map(|w| [&w.a, &w.b]).filter(|p| p.c == id).map(|p| p.p.clone()).collect();
+    let f = match c.kind {
+        Kind::Shape => shapes::drawing(c, &d.shapes[c.shape.as_ref().expect("validated")], &d.options)?.0.field,
+        Kind::Xmon | Kind::Pocket | Kind::Concentric | Kind::Coupler | Kind::Fluxonium | Kind::Capacitor => Some(field_problem(c, &d.options, &used)?),
+        _ => None,
+    };
+    let cover = d.options.flip_chip.as_ref().filter(|f| c.x > f.margin_um && c.y > f.margin_um && c.x < d.die.width - f.margin_um && c.y < d.die.height - f.margin_um).map(|f| f.gap_um);
+    f.map(|f| (f, cover)).ok_or_else(|| ChipError::Invalid(format!("{id}: this kind of part has no capacitances to compute")))
+}
+
+/// Every pin a component could use, connected or not, in die coordinates. Own shapes need the design: see `pins_of`.
 pub fn possible_pins(c: &Component, o: &chip_core::Options) -> Vec<PinGeo> {
     let pl = Place { x: c.x, y: c.y, rot: c.rot };
     let cell = |u: &BTreeSet<String>| match c.kind {
         Kind::Xmon | Kind::Coupler => cells::xmon(c, o, u).map(|x| x.0.pins),
         Kind::Pocket | Kind::Fluxonium => cells::pocket(c, o, u).map(|x| x.0.pins),
-        Kind::Resonator => Ok(vec![]),
+        Kind::Concentric => shapes::concentric(c, o, u).map(|x| x.0.pins),
+        Kind::Capacitor => Ok(shapes::capacitor(c, o).pins),
+        Kind::Resonator | Kind::Shape => Ok(vec![]),
         Kind::Feedline | Kind::Launchpad | Kind::Bump | Kind::JjTest | Kind::Mark => Ok(cells::simple(c, o).pins),
         _ => blocks::block(c, o, u).map(|x| x.pins),
     };
@@ -704,9 +818,22 @@ pub fn possible_pins(c: &Component, o: &chip_core::Options) -> Vec<PinGeo> {
     cells::entry(c.kind).pins.iter().flat_map(|p| one(p.0)).map(|p| PinGeo { c: c.id.clone(), p: p.name.into(), at: pl.at(p.at), dir: (p.dir + c.rot) % 360 }).collect()
 }
 
+/// Every pin of a component of this design, own shapes included.
+pub fn pins_of(d: &Design, c: &Component) -> Vec<PinGeo> {
+    match c.shape.as_ref().and_then(|s| d.shapes.get(s)) {
+        Some(s) => { let pl = Place { x: c.x, y: c.y, rot: c.rot }; s.pins.iter().map(|p| PinGeo { c: c.id.clone(), p: p.p.clone(), at: pl.at([p.x, p.y]), dir: (p.dir + c.rot) % 360 }).collect() }
+        None => possible_pins(c, &d.options),
+    }
+}
+
 /// The part of the field problem that the cell knows, plus an opening beyond each pin so line ends do not touch ground.
 pub fn field_problem(c: &Component, o: &chip_core::Options, u: &BTreeSet<String>) -> Result<cells::FieldProblem> {
-    let cell = if c.kind.is_cross() { cells::xmon(c, o, u)?.0 } else { cells::pocket(c, o, u)?.0 };
+    let cell = match c.kind {
+        Kind::Xmon | Kind::Coupler => cells::xmon(c, o, u)?.0,
+        Kind::Concentric => shapes::concentric(c, o, u)?.0,
+        Kind::Capacitor => shapes::capacitor(c, o),
+        _ => cells::pocket(c, o, u)?.0,
+    };
     let mut f = cell.field.unwrap();
     let h = o.cpw_width / 2.0 + o.cpw_gap;
     for p in cell.pins.iter().filter(|p| f.names.iter().any(|n| n == p.name)).collect::<Vec<_>>() {

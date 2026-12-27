@@ -118,7 +118,7 @@ pub fn assign_frequencies(n: usize, edges: &[(usize, usize)], alpha: &[f64], cen
     (best.0, m)
 }
 fn comp(id: String, kind: Kind, x: f64, y: f64, rot: i32, params: &[(&str, f64)]) -> Component {
-    Component { id, kind, x, y, rot, params: params.iter().map(|(k, v)| (k.to_string(), *v)).collect::<BTreeMap<_, _>>() }
+    Component { id, kind, x, y, rot, shape: None, params: params.iter().map(|(k, v)| (k.to_string(), *v)).collect::<BTreeMap<_, _>>() }
 }
 
 pub const PX: f64 = 1000.0;
@@ -171,15 +171,30 @@ pub fn lattice(id: &str, name: &str, kind: Lattice, n: usize, tunable: bool) -> 
     }
     let (sites, edges, cols) = graph(kind, n);
     // a short chain is wire-bonded from the die edge, which needs margins; every other chip is wired through bumps only
-    draw(id, name, &sites, &edges, cols, kind != Lattice::Chain || n > 8, tunable)
+    draw(id, name, &sites, &edges, cols, kind != Lattice::Chain || n > 8, tunable, &|i| i)
 }
 /// Qubits at chosen (row, column) places, sorted by row. Places that touch are coupled.
 pub fn from_sites(id: &str, name: &str, sites: &[(usize, usize)], tunable: bool) -> Result<Design> {
     let cols = sites.iter().map(|s| s.1 + 1).max().unwrap_or(0);
     if sites.is_empty() || sites.len() > 2000 || !sites.windows(2).all(|w| w[0] < w[1]) { return bad("give 1 to 2000 different places, sorted by row and column"); }
-    draw(id, name, sites, &neighbours(sites), cols, true, tunable)
+    draw(id, name, sites, &neighbours(sites), cols, true, tunable, &|i| i)
 }
-fn draw(id: &str, name: &str, sites: &[(usize, usize)], edges: &[(usize, usize)], cols: usize, bumps: bool, tunable: bool) -> Result<Design> {
+/// Qubit k at the (row, column) `places[k]`, called Q(k+1), with the given couplings between touching places.
+pub fn from_places(id: &str, name: &str, places: &[(usize, usize)], edges: &[(usize, usize)], tunable: bool) -> Result<Design> {
+    if places.is_empty() || places.len() > 2000 { return bad("give 1 to 2000 places"); }
+    let mut order: Vec<usize> = (0..places.len()).collect();
+    order.sort_by_key(|&k| places[k]);
+    let sites: Vec<(usize, usize)> = order.iter().map(|&k| places[k]).collect();
+    let mut at = vec![0; places.len()];
+    for (i, &k) in order.iter().enumerate() { at[k] = i; }
+    let mut e: Vec<(usize, usize)> = edges.iter().map(|&(a, b)| (at[a].min(at[b]), at[a].max(at[b]))).collect();
+    e.sort();
+    if sites.windows(2).any(|w| w[0] == w[1]) || e.iter().any(|x| !neighbours(&sites).contains(x)) { return bad("two qubits share a place, or a coupling joins places that do not touch"); }
+    draw(id, name, &sites, &e, sites.iter().map(|s| s.1 + 1).max().unwrap(), true, tunable, &|i| order[i])
+}
+/// `label` gives the number of the qubit on each site.
+#[allow(clippy::too_many_arguments)]
+fn draw(id: &str, name: &str, sites: &[(usize, usize)], edges: &[(usize, usize)], cols: usize, bumps: bool, tunable: bool, label: &dyn Fn(usize) -> usize) -> Result<Design> {
     let n = sites.len();
     let rows = sites.last().unwrap().0 + 1;
     let side = if bumps { 700.0 } else { 1050.0 };
@@ -190,7 +205,7 @@ fn draw(id: &str, name: &str, sites: &[(usize, usize)], edges: &[(usize, usize)]
     let mut d = Design::blank(id, name, width.max(4000.0).ceil(), height.max(3000.0).ceil());
     let (freq, _) = assign_frequencies(n, edges, &vec![-230e6; n], 5.0e9);
     let w = |id: String, a: (&str, &str), b: (&str, &str)| Wire { id, a: PinRef { c: a.0.into(), p: a.1.into() }, b: PinRef { c: b.0.into(), p: b.1.into() }, path: vec![] };
-    let qid = |i: usize| format!("Q{}", i + 1);
+    let qid = |i: usize| format!("Q{}", label(i) + 1);
     for r in 0..rows {
         let row: Vec<usize> = (0..n).filter(|&i| sites[i].0 == r).collect();
         for (s, group) in row.chunks(8).enumerate() {
@@ -219,10 +234,10 @@ fn draw(id: &str, name: &str, sites: &[(usize, usize)], edges: &[(usize, usize)]
                 // spread readout tones over 700 MHz, neighbours far apart
                 let order = [0, 4, 1, 5, 2, 6, 3, 7][k];
                 let fr = 6.7 + 0.1 * order as f64;
-                d.components.push(comp(format!("R{}", i + 1), Kind::Resonator, x + 385.0, y - 27.0, 0, &[("f_ghz", (fr * 1e3).round() / 1e3)]));
-                d.wires.push(w(format!("wr{}", i + 1), (&qid(i), "ro"), (&format!("R{}", i + 1), "q")));
+                d.components.push(comp(format!("R{}", label(i) + 1), Kind::Resonator, x + 385.0, y - 27.0, 0, &[("f_ghz", (fr * 1e3).round() / 1e3)]));
+                d.wires.push(w(format!("wr{}", label(i) + 1), (&qid(i), "ro"), (&format!("R{}", label(i) + 1), "q")));
                 let mut control = |tag: &str, pin: &str, dx: f64| {
-                    let l = format!("{tag}{}", i + 1);
+                    let l = format!("{tag}{}", label(i) + 1);
                     let c = if bumps { comp(l.clone(), Kind::Bump, x + dx, yq - 420.0, 90, &[]) } else { comp(l.clone(), Kind::Launchpad, x + dx * 2.8, 480.0, 90, &[]) };
                     d.components.push(c);
                     d.wires.push(w(format!("w{l}"), (&l, "c"), (&qid(i), pin)));

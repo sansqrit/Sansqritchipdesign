@@ -6,6 +6,7 @@ Key facts for assistants:
 
 - To create or change a chip, write a `.sqc` file. Lengths are micrometres, temperature is kelvin, y points up. Leave out `design_sha256`.
 - Then run `sansqrit-chip check FILE.sqc --json` (exit code 0 means no rule errors), `analyze FILE.sqc --json`, `emulate FILE.sqc bell --json`.
+- For a chip that suits a program: `sansqrit-chip arrange PROGRAM.qasm OUT.sqc`. For a shape from a mask file: `sansqrit-chip shape FILE.gds`. From Python: the package in python/.
 - Use only `kind`, pin and parameter names from docs/COMPONENTS.md. Unknown names are refused.
 - Start from a file in examples/ when possible; it is easier than placing parts from nothing.
 - The bundled processes are demonstrations. Never tell a user that a chip is approved for fabrication because the checks pass.
@@ -20,6 +21,7 @@ Key facts for assistants:
 - [JSON Schema](docs/sqc.schema.json): machine-readable definition with all kinds and parameter ranges
 - [Components](docs/COMPONENTS.md): every part, parameter, range, pin and operating limit
 - [Physics](docs/PHYSICS.md): model and source behind each number
+- [Python package](python/README.md): build, check, analyze and sweep chips from scripts
 - [Validation](docs/VALIDATION.md): comparison with independent programs and published data
 
 ## Examples
@@ -35,4 +37,4 @@ Key facts for assistants:
 ## Optional
 
 - [Plan](docs/PLAN.md): decisions and phases
-- [Demonstration process](pdk/sansqrit-demo-al.json) and [hybrid process](pdk/sansqrit-demo-hybrid.json)
+- [Demonstration process](pdk/sansqrit-demo-al.json) and [hybrid process](pdk/sansqrit-demo-hybrid.json) and [flip-chip process](pdk/sansqrit-demo-flip.json)

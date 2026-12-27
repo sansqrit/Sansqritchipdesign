@@ -115,6 +115,12 @@ An Xmon is a grounded cross with four arms, so it couples easily to four neighbo
 
 *Source: docs/COMPONENTS.md*
 
+### What is a concentric transmon?
+
+A disc inside a ring, joined by a junction. Both are floating, and the round shape keeps the field close to the qubit. In this program it has a fixed frequency, one readout pin, three coupler pins and a drive line. With the default size, a disc of 240 um and a ring of 50 um, its capacitance is about 84 fF.
+
+*Source: docs/COMPONENTS.md, calculated with this program*
+
 ### What happens when I make the arms of an Xmon longer?
 
 The capacitance grows, so EC and the size of the anharmonicity fall. To keep the same frequency the junction must become smaller in critical current. Very long arms also take space and come closer to neighbouring lines.
@@ -197,9 +203,27 @@ Many line widths, so that the tones do not disturb each other. The lattices of t
 
 ### What are airbridges for?
 
-They are small metal arches that join the ground on both sides of a coplanar line. Without them the two sides can carry different voltages, and an unwanted slot mode travels along the line. They also let one line cross another.
+They are small metal arches that join the ground on both sides of a coplanar line. Without them the two sides can carry different voltages, and an unwanted slot mode travels along the line. They also let one line cross another. In a flip-chip design of this program, lines cross over the facing chip instead.
 
 *Source: docs/PLAN.md*
+
+### What is an interdigital capacitor?
+
+Two combs whose fingers interlock. It passes a microwave signal from one line to the next with a capacitance set by the number, length and spacing of the fingers. In this program it is called a finger capacitor. Its values for published designs with 1+1 to 8+8 fingers are 1 to 12 % too small.
+
+*Source: docs/COMPONENTS.md, docs/VALIDATION.md*
+
+### What is a flip-chip layout?
+
+Two chips lie face to face, joined by small indium bumps, with a gap of a few micrometres. The metal of the second chip changes every capacitance and line impedance. Kosen and colleagues use a gap of 8 um and report shifts of about 2 % for resonators and 2.6 % for qubits per micrometre of gap.
+
+*Source: Kosen et al., arXiv:2112.02717*
+
+### How do I make a flip-chip design in this program?
+
+Click the empty chip in the Designer and switch on *Flip chip*, or set `options.flip_chip` and the process `sansqrit-demo-flip` in the file. Bond pads must stay in the uncovered rim. The facing chip is a plain grounded plane; circuits on it are not supported yet.
+
+*Source: README.md, docs/SQC_FORMAT.md*
 
 ### Why does a chip have small holes in the ground plane?
 
@@ -318,6 +342,12 @@ The same voltage turns the qubit faster, but the qubit also decays faster into t
 Swap states along the path until they are neighbours, run the gate, and swap back if needed. Each swap costs three two-qubit gates, so the layout of the couplings has a large effect on the total error.
 
 *Source: docs/PHYSICS.md section 12*
+
+### Can I get a chip layout that suits my quantum program?
+
+Yes. Choose *New chip*, then *Arrangement for my program*, and paste OpenQASM, or run `sansqrit-chip arrange program.qasm chip.sqc`. Qubits that interact often are placed next to each other, up to 200 qubits, and the report says how many swaps remain. A better arrangement may exist, because the search is approximate.
+
+*Source: docs/PHYSICS.md section 3, README.md*
 
 ## Frequencies and yield
 
@@ -521,7 +551,7 @@ The processes that ship with it are demonstrations made from published values, a
 
 ### What must be simulated outside this program before fabrication?
 
-The chip in its package with a full-wave solver: box and package modes, coupling between distant lines, and any carrier chip or metal above the die. A carrier a few micrometres above the qubits changes their capacitances strongly.
+The chip in its package with a full-wave solver: box and package modes, coupling between distant lines, and any metal above the die other than the plain facing chip of a flip-chip design. Metal a few micrometres above the qubits changes their capacitances strongly.
 
 *Source: docs/VALIDATION.md*
 
@@ -850,6 +880,24 @@ A grating coupler carries light and a bump pad carries current. Both ends of a w
 Most likely it has no readout resonator, or the chip is too warm. The program then cannot tell 0 from 1 and says so. Connect the pin `ro` to a resonator beside a feedline.
 
 *Source: docs/SQC_FORMAT.md*
+
+### Can I use a shape from my own GDSII file?
+
+Yes. Double-click *Own shape* in the Designer and choose the file, the cell and the layer, or use `sansqrit-chip shape`. Lines that reach the edge of the drawing become pins, and the capacitance of every piece of metal is calculated. The shape has no junction, so it is not treated as a qubit.
+
+*Source: README.md, docs/SQC_FORMAT.md*
+
+### Can I build chips from Python?
+
+Yes, with the package in the folder `python`. It needs Python 3.9 or later and the built program, and nothing else. You can place and connect parts, run the checks and the physics, and sweep a parameter.
+
+*Source: python/README.md*
+
+### How do I get my chip into SPICE or a finite-element solver?
+
+`sansqrit-chip circuit chip.sqc --spice chip.cir` writes a netlist in which junctions are linear inductors. `sansqrit-chip palace chip.sqc Q1 q1.zip` writes the mesh and configuration of one part for the solver Palace. That export was checked with a separate small finite-element program, not with Palace itself.
+
+*Source: README.md, docs/VALIDATION.md*
 
 ### What does the emulator leave out?
 

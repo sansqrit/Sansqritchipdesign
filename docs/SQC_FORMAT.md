@@ -53,12 +53,13 @@ Unknown keys are errors, so that a typing mistake cannot pass unnoticed.
 | `project_id` | Letters, digits, `-` and `_`, 64 at most |
 | `name` | Any text |
 | `technology` | `"superconducting_transmon"` (superconducting parts only, 1 K at most) or `"hybrid"` (every part, 400 K at most) |
-| `process` | `{ "id", "revision" }`. Bundled: `sansqrit-demo-al` for the first technology, `sansqrit-demo-hybrid` for the second, both revision `"1"` |
+| `process` | `{ "id", "revision" }`. Bundled: `sansqrit-demo-al` for the first technology, `sansqrit-demo-hybrid` or `sansqrit-demo-flip` (indium bumps) for the second, all revision `"1"` |
 | `operating` | `stage_temperature_k` in kelvin (not millikelvin), optional `magnetic_field_t` in tesla |
 | `die` | `width`, `height` in micrometres, 1000 to 300000 |
-| `options` | Optional: `ground_bridges`, `flux_holes`, `corner_marks` (true or false), `cpw_width`, `cpw_gap`, `bend_radius` in micrometres |
+| `options` | Optional: `ground_bridges`, `flux_holes`, `corner_marks` (true or false), `cpw_width`, `cpw_gap`, `bend_radius` in micrometres; `flip_chip` with `gap_um`, `margin_um`, `bump_pitch_um` for a grounded chip face down over this one |
 | `components` | List of parts |
 | `wires` | List of connections |
+| `shapes` | Optional drawings for parts of kind `shape`, by name; see below |
 | `system` | Optional plan of a machine made of many such chips: `physical_qubits`, `wiring` (`direct`, `multiplexed`, `cryo_cmos`), `gate_error`, `logical_error` |
 
 ### Component
@@ -69,6 +70,22 @@ Unknown keys are errors, so that a typing mistake cannot pass unnoticed.
 - `rot` is 0, 90, 180 or 270 degrees, counterclockwise.
 - `params` holds numbers only; switches are 0 or 1. A missing parameter has its default. Unknown parameters are errors.
 - Qubits inside a part are called `ID` for a single qubit and `ID.1`, `ID.2` and so on for an array.
+
+### Own shape
+
+`{ "id": "S1", "kind": "shape", "shape": "S1", "x": 2500, "y": 2500 }` uses the drawing `design.shapes.S1`:
+
+```json
+{
+  "source": "gap.gds, cell GAP, layer 7/0",
+  "etch": [[[-150, -11], [150, -11], [150, 11], [-150, 11]]],
+  "pins": [{ "p": "p1", "x": -150, "y": 0, "dir": 180 }]
+}
+```
+
+- `etch` lists polygons where the base metal is removed, in micrometres around the middle of the part. Metal inside them is what they leave out.
+- A pin sits where a line of the chip's width meets the edge of the drawing. `dir` points outwards: 0, 90, 180 or 270.
+- `sansqrit-chip shape FILE.gds DESIGN.sqc OUT.sqc --layer N` writes both entries for you.
 
 ### Wire
 
@@ -91,4 +108,5 @@ process is never replaced by a different one of the same name and revision.
 
 ## Compatibility
 
+`shapes`, `flip_chip` and the kinds `concentric`, `capacitor` and `shape` were added in December 2026; earlier builds of this program refuse files that use them.
 A new `1.x` version may add optional keys. A change that breaks old readers raises the first number, and this program refuses versions it does not know.

@@ -182,11 +182,19 @@ pub fn verify(d: &Design, pdk: &Pdk, l: &Layout) -> Report {
         l.junctions.iter().zip(&bad_jj).filter(|x| *x.1)
             .map(|(j, _)| Issue::new("JJ.CONTACT", "error", format!("{}: a junction lead does not land on metal", j.component), Some(j.at), &[&j.component])).collect());
     let feet: Vec<Contour> = l.bridges.iter().flat_map(|b| b.pads.iter().cloned()).collect();
-    let wet = on_etch(&feet);    run(&mut issues, "AB.SPAN", "Airbridge span", format!("{} to {} um", r.bridge_span_min, r.bridge_span_max),
-        l.bridges.iter().filter(|b| b.span_um < r.bridge_span_min || b.span_um > r.bridge_span_max).map(|b| e("AB.SPAN", format!("bridge spans {:.1} um", b.span_um), b.at)).collect());
+    let wet = on_etch(&feet);
+    let air: Vec<_> = l.bridges.iter().zip(wet.chunks(2)).filter(|(b, _)| !b.flip).collect();
+    run(&mut issues, "AB.SPAN", "Airbridge span", format!("{} to {} um", r.bridge_span_min, r.bridge_span_max),
+        air.iter().map(|x| x.0).filter(|b| b.span_um < r.bridge_span_min || b.span_um > r.bridge_span_max).map(|b| e("AB.SPAN", format!("bridge spans {:.1} um", b.span_um), b.at)).collect());
     let small = |c: &Contour| { let b = geom::bbox(c.iter()); ((b[2] - b[0]).min(b[3] - b[1]) as f64) < r.bridge_pad_min * 1000.0 };
     run(&mut issues, "AB.PAD", "Airbridge pad size and landing", format!(">= {} um, on metal", r.bridge_pad_min),
-        l.bridges.iter().zip(wet.chunks(2)).filter(|(b, w)| w[0] || w[1] || b.pads.iter().any(small)).map(|(b, _)| e("AB.PAD", "bridge pad is too small or not fully on metal".into(), b.at)).collect());
+        air.iter().filter(|(b, w)| w[0] || w[1] || b.pads.iter().any(small)).map(|(b, _)| e("AB.PAD", "bridge pad is too small or not fully on metal".into(), b.at)).collect());
+    if l.cap.is_some() {
+        let feet = by(Purpose::FlipBump);
+        let (here, above) = (on_etch(&feet), { let s: Vec<Shape> = feet.iter().map(|c| vec![c.clone()]).collect(); marked(&feet, geom::shapes_op(&s, &geom::union(&by(Purpose::CapEtch)), Rule::Intersect)) });
+        run(&mut issues, "FLIP.LAND", "Indium bumps stand on metal of both chips", "on metal".into(),
+            feet.iter().zip(here.iter().zip(&above)).filter(|(_, (a, b))| **a || **b).map(|(c, _)| e("FLIP.LAND", "an indium bump does not stand on metal of both chips".into(), box_um(geom::bbox(c.iter())))).collect());
+    }
     let mut runs = vec![];
     if d.options.ground_bridges {
         for w in &l.wires {
@@ -255,6 +263,11 @@ pub fn verify(d: &Design, pdk: &Pdk, l: &Layout) -> Report {
             _ => lvs.push(e("LVS.BRIDGE", "a bridge foot does not land where it should".into(), b.at)),
         }
     }
+    // a ground bump ties the metal it stands on to the ground of the facing chip, and through it to all other ground
+    for c in l.cap.iter().flat_map(|_| by(Purpose::FlipBump)) {
+        let b = geom::bbox(c.iter());
+        if let Some(i) = locate(P::new((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)).filter(|i| !signal.contains(i)) { let (x, y) = (root(&up, i), root(&up, ground)); up[x.max(y)] = x.min(y); }
+    }
     let ground_root = root(&up, ground);
     let mut net_at: BTreeMap<&str, BTreeSet<usize>> = BTreeMap::new();
     let mut owner: BTreeMap<usize, BTreeSet<&str>> = BTreeMap::new();
@@ -315,7 +328,7 @@ pub fn verify(d: &Design, pdk: &Pdk, l: &Layout) -> Report {
             }
         };
         match c.kind {
-            Kind::Xmon | Kind::Pocket => {
+            Kind::Xmon | Kind::Pocket | Kind::Concentric => {
                 need("ro", "no readout resonator is connected");
                 need("drive", "no drive line is connected");
                 if c.kind == Kind::Xmon && chip_layout::cells::param(c, "tunable") >= 0.5 {
@@ -331,6 +344,7 @@ pub fn verify(d: &Design, pdk: &Pdk, l: &Layout) -> Report {
             Kind::PairSource | Kind::Grating | Kind::Transducer => need("opt", "its light path is open"),
             Kind::PulseDriver => need("bus", "no processor is connected"),
             Kind::Digitizer => need("in", "no signal is connected"),
+            Kind::Capacitor => { need("a", "side A is open"); need("b", "side B is open"); }
             Kind::Feedline => { need("a", "end A is open"); need("b", "end B is open"); }
             Kind::Launchpad | Kind::Bump => need("c", "pad is not connected"),
             _ => {}

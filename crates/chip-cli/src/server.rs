@@ -3,8 +3,8 @@ use chip_core::sqc::Sqc;
 use chip_core::{sha256, Design, Pdk};
 use chip_engine::release::{self, Request as Release};
 use chip_engine::store::{Store, StoreError};
-use chip_engine::{analysis, catalogue, emulator, templates, Analysis};
-use chip_layout::{geom, Layout};
+use chip_engine::{analysis, arrange, catalogue, circuit, emulator, palace, templates, Analysis};
+use chip_layout::{geom, import::Library, Layout};
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::io::Read;
@@ -64,13 +64,17 @@ struct WithDesign {
     /// Emulate the finished chip at this temperature instead of the one it was designed for.
     #[serde(default)]
     temperature_k: Option<f64>,
+    /// Smallest mesh cell for Palace.
+    #[serde(default)]
+    cell_um: Option<f64>,
 }
 #[derive(Deserialize)]
 struct Cooling { target_k: f64, mass_kg: f64, heat_w: f64 }
 #[derive(Deserialize)]
 struct Film { tc_k: f64, lambda_nm: f64, thickness_nm: f64, field_t: f64, er: f64, f_hz: f64 }
 #[derive(Deserialize)]
-struct NewChip { id: String, name: String, shape: Option<templates::Lattice>, #[serde(default)] qubits: usize, #[serde(default)] tunable: bool, #[serde(default)] hybrid: bool }
+struct NewChip { id: String, name: String, shape: Option<templates::Lattice>, /// Arrange the qubits for this program.
+    #[serde(default)] program: Option<String>, #[serde(default)] qubits: usize, #[serde(default)] tunable: bool, #[serde(default)] hybrid: bool }
 #[derive(Deserialize)]
 struct Save { design: Value, base: Option<String> }
 
@@ -124,12 +128,12 @@ impl App {
                 let (d, _, l) = self.open(&with()?.design)?;
                 let mut extra: std::collections::BTreeMap<String, Vec<Vec<i32>>> = Default::default();
                 for (p, c) in &l.extra { extra.entry(json!(p).as_str().unwrap().into()).or_default().push(flat(c)); }
-                extra.insert("bridge_pad".into(), l.bridges.iter().flat_map(|b| &b.pads).map(|c| flat(c)).collect());
-                extra.insert("bridge_span".into(), l.bridges.iter().map(|b| flat(&b.span)).collect());
+                extra.insert("bridge_pad".into(), l.bridges.iter().filter(|b| !b.flip).flat_map(|b| &b.pads).map(|c| flat(c)).collect());
+                extra.insert("bridge_span".into(), l.bridges.iter().filter(|b| !b.flip).map(|b| flat(&b.span)).collect());
                 extra.remove("lvs_cut");
                 json!({ "digest": d.digest(), "etch": l.etch.iter().map(|s| s.iter().map(|c| flat(c)).collect::<Vec<_>>()).collect::<Vec<_>>(), "extra": extra,
-                    "wires": l.wires, "boxes": l.boxes, "qubits": l.qubits, "resonators": l.resonators, "issues": l.issues,
-                    "pins": l.pins.iter().filter(|p| p.p == "q").cloned().chain(d.components.iter().flat_map(|c| chip_layout::possible_pins(c, &d.options))).collect::<Vec<_>>() })
+                    "cap": l.cap, "wires": l.wires, "boxes": l.boxes, "qubits": l.qubits, "resonators": l.resonators, "issues": l.issues,
+                    "pins": l.pins.iter().filter(|p| p.p == "q").cloned().chain(d.components.iter().flat_map(|c| chip_layout::pins_of(&d, c))).collect::<Vec<_>>() })
             }
             (_, ["check"]) if post => { let (d, p, l) = self.open(&with()?.design)?; json!(chip_verify::verify(&d, &p, &l)) }
             (_, ["analyze"]) if post => { let (d, p, b) = self.built(&with()?.design)?; json!(b.a.get_or_init(|| chip_engine::analyze(&d, &p, &b.l))) }
@@ -158,6 +162,7 @@ impl App {
             }
             (_, ["template"]) if post => {
                 let n: NewChip = serde_json::from_slice(body)?;
+                if let Some(text) = &n.program { return Ok(Out::Json(json!(arrange::arrange(&n.id, &n.name, text, n.tunable).map_err(|e| Fail(422, e))?))); }
                 let d = match n.shape { Some(s) => templates::lattice(&n.id, &n.name, s, n.qubits, n.tunable)?, None if n.hybrid => Design::blank_hybrid(&n.id, &n.name, 5000.0, 5000.0), None => Design::blank(&n.id, &n.name, 5000.0, 5000.0) };
                 d.validate()?;
                 json!(d)
@@ -177,6 +182,25 @@ impl App {
                 return Ok(Out::Bytes(release::package(&d, &p, &l, &r, &chip_engine::analyze(&d, &p, &l), &w.release.unwrap_or_else(Release::review))?.zip, "application/zip"));
             }
             (_, ["gds"]) if post => { let (d, p, l) = self.open(&with()?.design)?; return Ok(Out::Bytes(release::write_gds(&d, &p, &l), "application/octet-stream")); }
+            (_, ["circuit"]) if post => { let (_, _, l) = self.open(&with()?.design)?; json!(circuit::circuit(&l)) }
+            (_, ["netlist"]) if post => { let (d, _, l) = self.open(&with()?.design)?; return Ok(Out::Bytes(circuit::spice(&d, &circuit::circuit(&l)).into_bytes(), "text/plain; charset=utf-8")); }
+            (_, ["palace"]) if post => {
+                let w = with()?;
+                let d = Design::from_json(&w.design.to_string())?;
+                let p = self.store.process(&d.process.id, &d.process.revision)?;
+                let e = palace::export(&d, &p, &w.qubit, w.cell_um.unwrap_or(3.0)).map_err(|e| Fail(422, e))?;
+                return Ok(Out::Bytes(palace::archive(&w.qubit, &e).map_err(|e| Fail(422, e))?, "application/zip"));
+            }
+            // a mask file from another program: first its contents, then one layer of one cell as a drawing
+            (_, ["mask"]) if post => json!(Library::read(body).map_err(|e| Fail(422, e))?.contents()),
+            (_, ["mask", cell, layer, datatype, what]) if post => {
+                let l = Library::read(body).map_err(|e| Fail(422, e))?;
+                let bad = || Fail(400, "unknown cell or layer".into());
+                let name = l.contents().get(cell.parse::<usize>().map_err(|_| bad())?).ok_or_else(bad)?.name.clone();
+                let key = (layer.parse().map_err(|_| bad())?, datatype.parse().map_err(|_| bad())?);
+                let (_, layers) = l.flatten(Some(&name)).map_err(|e| Fail(422, e))?;
+                json!(chip_layout::shapes::import(layers.get(&key).ok_or_else(bad)?, *what == "metal", &format!("cell {name}, layer {}/{}", key.0, key.1)).map_err(|e| Fail(422, e))?)
+            }
             (_, ["check-package"]) if post => json!(release::check_package(body, true).map_err(|e| Fail(422, e))?),
             (_, ["process"]) if post => {
                 let p = Pdk::from_json(std::str::from_utf8(body).map_err(|_| Fail(400, "not a text file".into()))?)?;

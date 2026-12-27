@@ -12,6 +12,15 @@ The solver divides the metal of a qubit and its surroundings into rectangles tha
 potential of each rectangle in closed form, and solves for the charges with conjugate gradients. Two meshes give an
 extrapolated value and an error indication. Identical shapes are solved once and reused.
 
+- Panels start at 4 µm on metal edges, and at a quarter of the metal width or two thirds of the gap where that is smaller, down to 1 µm.
+  Parts too large for 8000 panels are solved on a coarser mesh; `mesh_change` then shows the larger uncertainty.
+- Curved shapes enter as horizontal slabs, about 6 µm high and more for large parts, each as wide as the shape at half its height.
+- **Facing chip.** A grounded plane at height h above the metal adds image charges. In the Fourier domain the potential of a charge on the
+  surface is `1 / (eps0 k (er + coth kh))`; expanded in `exp(-2kh)` this gives images at the distances 2nh with the strength
+  `a^(n-1) (a - 1)`, `a = (er - 1) / (er + 1)`. Metal at the facing chip's own potential other than ground is not modelled.
+- Kosen et al. 2021 use a gap of 8 µm between the chips and report that resonators shift by about 2 % and qubits by about 2.6 % per µm. The default gap is theirs.
+  Bump size and pitch in `sansqrit-demo-flip` are demonstration values.
+
 ## 2. Transmon (`qubit.rs`)
 
 - `EC = e^2 / 2C`, `EJ = Phi0 Ic / 2 pi`. The levels come from diagonalising `4 EC (n - ng)^2 - EJ cos(phi)` in the charge basis.
@@ -22,6 +31,7 @@ extrapolated value and an error indication. Identical shapes are solved once and
 
 ## 3. Lines and resonators (`line.rs`)
 
+- Under a facing chip, impedance and speed use the conformal mapping of the covered coplanar line (Simons, *Coplanar Waveguide Circuits, Components, and Systems*, 2001, section 2.2.3).
 - Impedance and speed of the coplanar line from conformal mapping with elliptic integrals (Göppl et al. 2008), plus kinetic
   inductance of the film at the operating temperature.
 - A quarter-wave resonator is loaded by the capacitance of the qubit's readout pad. The meander length is trimmed until the
@@ -31,6 +41,13 @@ extrapolated value and an error indication. Identical shapes are solved once and
   coupled-line network calculation.
 - Internal quality factor: two-level-system loss with its `tanh(hf / 2kT)` saturation, and conductor loss of the
   superconductor (Mattis-Bardeen).
+
+**Equivalent circuit** (`circuit.rs`). Parts keep the capacitances of the field solver and `L = Phi0 / (2 pi Ic)` for each junction. The table shows a
+quarter-wave resonator as a parallel circuit at its loaded frequency; its capacitance is half the slope of the susceptance at the open end. The SPICE
+netlist keeps resonators as transmission lines and treats junctions as linear inductors, so it shows neither anharmonicity nor loss.
+
+**Arrangement** (`arrange.rs`). Qubits that share many two-qubit gates are moved next to each other on a square lattice by simulated annealing
+with a fixed seed; the report counts the swaps still needed by a simple router. A better arrangement may exist.
 
 ## 4. Readout (`system.rs`, `qubit.rs`)
 
@@ -161,6 +178,7 @@ Of sections 1 to 9; later sections name theirs in place.
 
 Göppl et al., [arXiv:0807.4094](https://arxiv.org/abs/0807.4094) ·
 Koch et al., [arXiv:cond-mat/0703002](https://arxiv.org/abs/cond-mat/0703002) ·
+Kosen et al., [arXiv:2112.02717](https://arxiv.org/abs/2112.02717) (flip chip) ·
 Hertzberg et al., [arXiv:2009.00781](https://arxiv.org/abs/2009.00781) ·
 Krinner et al., [arXiv:1806.07862](https://arxiv.org/abs/1806.07862) ·
 Qiao et al., [arXiv:2604.11379](https://arxiv.org/abs/2604.11379) ·

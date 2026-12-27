@@ -20,9 +20,9 @@ pub fn environment(kind: Kind, metal_tc_k: f64) -> Environment {
     let e = |t, b0, b1, light, vacuum| Environment { max_temperature_k: t, min_field_t: b0, max_field_t: b1, light, vacuum };
     use Kind::*;
     match kind {
-        Xmon | Pocket | Coupler | Fluxonium | CatQubit | JjTest => e(0.1, 0.0, 0.01, false, false),
+        Xmon | Pocket | Coupler | Fluxonium | CatQubit | Concentric | JjTest => e(0.1, 0.0, 0.01, false, false),
         // thin high-Tc films keep working in the in-plane field that spin qubits need
-        Resonator | Feedline => e(metal_tc_k * 0.4, 0.0, if metal_tc_k > 8.0 { 6.0 } else { 0.01 }, false, false),
+        Resonator | Feedline | Capacitor | Shape => e(metal_tc_k * 0.4, 0.0, if metal_tc_k > 8.0 { 6.0 } else { 0.01 }, false, false),
         SpinArray => e(1.5, 0.02, 3.0, false, false),
         Donor => e(1.0, 0.1, 5.0, false, false),
         Tetron => e(0.1, 1.0, 4.0, false, false),
