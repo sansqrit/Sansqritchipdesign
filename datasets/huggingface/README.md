@@ -22,7 +22,7 @@ configs:
 
 # Sansqrit Chip: questions, designs and reference
 
-127 questions and answers about quantum chip design, and quantum chip designs as `.sqc` files (JSON), with the definition of the format, a reference of all parts, and the physics behind the
+135 questions and answers about quantum chip design, and quantum chip designs as `.sqc` files (JSON), with the definition of the format, a reference of all parts, and the physics behind the
 predictions. The files come from the open-source program [Sansqrit Chip](https://github.com/sansqrit/Sansqritchipdesign), which opens,
 checks, emulates and exports them.
 
@@ -35,7 +35,7 @@ checks, emulates and exports them.
 
 | Path | Content |
 |---|---|
-| `qa.jsonl` | 127 questions and answers in 13 topics: `topic`, `question`, `answer`, `source` |
+| `qa.jsonl` | 135 questions and answers in 13 topics: `topic`, `question`, `answer`, `source` |
 | `docs/QUESTIONS.md` | The same, to read |
 | `examples/*.sqc` | 35 designs: 27 estimates of real chips, 4 concepts, 4 small designs of this project |
 | `examples/README.md` | Sources of each design and how it differs from the real chip |

@@ -141,6 +141,10 @@ Work is saved automatically. If the same chip is open in two windows, the older 
 
 ![Predictions for one qubit](docs/images/physics.jpg)
 
+![A flip-chip design arranged for a program; the violet area is the facing chip](docs/images/flip-chip.jpg)
+
+![The chip as an electrical circuit](docs/images/circuit.jpg)
+
 ![A heavy-hexagon chip with 100 qubits, dark theme](docs/images/heavy-hex-100.jpg)
 
 ## Components
